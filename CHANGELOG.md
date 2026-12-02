@@ -1,5 +1,13 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+- Add support for Retail 12.1.7
+
+### Fixed
+- Use the correct Edit Mode layout name when switching between Gamepad and custom layouts or renaming the active layout
+
 ## [12.1.5-15] - 2026-11-05
 
 ### Added
