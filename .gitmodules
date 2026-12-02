@@ -1,0 +1,6 @@
+[submodule "libs/LibEditMode"]
+    path = libs/LibEditMode
+    url = https://github.com/KyleCRat/LibEditMode.git
+[submodule "libs/LibSimpleDB-1.0"]
+    path = libs/LibSimpleDB-1.0
+    url = https://github.com/KyleCRat/LibSimpleDB.git
