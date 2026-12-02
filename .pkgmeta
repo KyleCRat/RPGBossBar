@@ -7,7 +7,7 @@ manual-changelog:
 externals:
     libs/LibEditMode:
         url: https://github.com/KyleCRat/LibEditMode.git
-        commit: 841b24f4ea007a099299dcdbacffd8d7cecb6efc
+        tag: 1.0.0
     libs/LibSimpleDB-1.0:
         url: https://github.com/KyleCRat/LibSimpleDB.git
         tag: 1.0.0
