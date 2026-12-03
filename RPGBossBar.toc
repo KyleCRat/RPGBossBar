@@ -7,7 +7,7 @@
 ## SavedVariablesPerCharacter: RPGBossBarDB
 
 libs\LibStub\LibStub.lua
-libs\LibSimpleDB-1.0\embed.xml
+libs\LibSimpleDB-2.0\embed.xml
 libs\LibEditMode\embed.xml
 libs\LibSharedMedia-3.0\lib.xml
 

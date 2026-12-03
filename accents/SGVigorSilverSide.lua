@@ -1,4 +1,4 @@
-local ADDON_NAME, RPGBB = ...
+local _, RPGBB = ...
 
 local function Frame(state, context)
     local boss_bar_height = context.frame_height
@@ -36,11 +36,19 @@ local function Frame(state, context)
     local frame_anchor_point = is_right_side and "RIGHT" or "LEFT"
     local frame_anchor_offset_x = (is_right_side and 2 or -2) + offset_x
     local decor_anchor_point = is_right_side and "BOTTOMLEFT" or "BOTTOMRIGHT"
-    local decor_frame_anchor_point = is_right_side and "BOTTOMRIGHT" or "BOTTOMLEFT"
-    local decor_anchor_offset_x = is_right_side and -decor_frame_overlap_x or decor_frame_overlap_x
+    local decor_frame_anchor_point = is_right_side and "BOTTOMRIGHT"
+        or "BOTTOMLEFT"
+    local decor_anchor_offset_x = is_right_side and -decor_frame_overlap_x
+        or decor_frame_overlap_x
 
     state.foreground:ClearAllPoints()
-    state.foreground:SetPoint("CENTER", context.anchor, frame_anchor_point, frame_anchor_offset_x, offset_y)
+    state.foreground:SetPoint(
+        "CENTER",
+        context.anchor,
+        frame_anchor_point,
+        frame_anchor_offset_x,
+        offset_y
+    )
     state.foreground:SetSize(vigor_frame_width, vigor_frame_height)
 
     state.background:ClearAllPoints()
@@ -49,7 +57,12 @@ local function Frame(state, context)
     state.background:SetVertexColor(color.r, color.g, color.b, color.a)
 
     state.accent:ClearAllPoints()
-    state.accent:SetTexCoord(context.mirrored and 1 or 0, context.mirrored and 0 or 1, 0, 1)
+    state.accent:SetTexCoord(
+        context.mirrored and 1 or 0,
+        context.mirrored and 0 or 1,
+        0,
+        1
+    )
     state.accent:SetPoint(
         decor_anchor_point,
         state.foreground,

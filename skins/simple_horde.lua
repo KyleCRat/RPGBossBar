@@ -1,4 +1,4 @@
-local ADDON_NAME, RPGBB = ...
+local _, RPGBB = ...
 
 RPGBB:RegisterDefaultSkin({
     id = "simple_horde",
@@ -26,7 +26,7 @@ RPGBB:RegisterDefaultSkin({
                     y = 0,
                 },
                 rotation = 0,
-                scale = .7,
+                scale = 0.7,
                 selected = "none",
                 width_scale = 1,
             },

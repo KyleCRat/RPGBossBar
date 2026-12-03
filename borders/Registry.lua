@@ -1,4 +1,4 @@
-local ADDON_NAME, RPGBB = ...
+local _, RPGBB = ...
 
 local UNIQUE_CORNERS_BORDER_LAYOUT = {
     TopRightCorner = {
@@ -168,17 +168,13 @@ local NINE_SLICE_BORDER_STYLES = {
 }
 
 local function GetNineSliceAtlasName(atlas, textureKit)
-    if textureKit then
-        return atlas:format(textureKit)
-    end
+    if textureKit then return atlas:format(textureKit) end
 
     return atlas
 end
 
 function RPGBB:GetNineSliceStyleLayout(style)
-    if style.layout then
-        return style.layout
-    end
+    if style.layout then return style.layout end
 
     return NineSliceLayouts and NineSliceLayouts[style.layoutName]
 end
@@ -189,9 +185,7 @@ function RPGBB:GetHorizontalBorderAtlases(style)
     end
 
     local layout = RPGBB:GetNineSliceStyleLayout(style)
-    if not layout or not layout.TopEdge or not layout.BottomEdge then
-        return
-    end
+    if not layout or not layout.TopEdge or not layout.BottomEdge then return end
 
     return GetNineSliceAtlasName(layout.TopEdge.atlas, style.textureKit),
         GetNineSliceAtlasName(layout.BottomEdge.atlas, style.textureKit)
@@ -199,9 +193,7 @@ end
 
 function RPGBB:GetNineSliceBorderStyle(value)
     for _, style in ipairs(NINE_SLICE_BORDER_STYLES) do
-        if style.value == value then
-            return style
-        end
+        if style.value == value then return style end
     end
 end
 

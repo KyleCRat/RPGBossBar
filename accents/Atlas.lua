@@ -1,12 +1,10 @@
-local ADDON_NAME, RPGBB = ...
+local _, RPGBB = ...
 
 local function GetAtlasInfo(atlas)
     if C_Texture and C_Texture.GetAtlasInfo then
         local ok_info, atlas_info = pcall(C_Texture.GetAtlasInfo, atlas)
 
-        if ok_info and atlas_info then
-            return atlas_info
-        end
+        if ok_info and atlas_info then return atlas_info end
     end
 
     return nil
@@ -15,7 +13,12 @@ end
 local function GetAtlasAspectRatio(atlas, fallback_width, fallback_height)
     local atlas_info = GetAtlasInfo(atlas)
 
-    if atlas_info and atlas_info.width and atlas_info.height and atlas_info.height > 0 then
+    if
+        atlas_info
+        and atlas_info.width
+        and atlas_info.height
+        and atlas_info.height > 0
+    then
         return atlas_info.width / atlas_info.height
     end
 
@@ -26,31 +29,24 @@ local function GetAtlasAspectRatio(atlas, fallback_width, fallback_height)
 end
 
 local function ApplyAtlas(texture, atlas, mirror_x, mirror_y)
-    if type(atlas) ~= "string" or atlas == "" then
-        return false
-    end
+    if type(atlas) ~= "string" or atlas == "" then return false end
 
     local atlas_info = GetAtlasInfo(atlas)
 
-    if not atlas_info then
-        return false
-    end
+    if not atlas_info then return false end
 
     local ok = pcall(texture.SetAtlas, texture, atlas, false, nil, true)
     if not ok then
         ok = pcall(texture.SetAtlas, texture, atlas)
 
-        if not ok then
-            return false
-        end
+        if not ok then return false end
     end
 
     if mirror_x or mirror_y then
-        local ul_x, ul_y, bl_x, bl_y, ur_x, ur_y, br_x, br_y = texture:GetTexCoord()
+        local ul_x, ul_y, bl_x, bl_y, ur_x, ur_y, br_x, br_y =
+            texture:GetTexCoord()
 
-        if not br_y then
-            return true
-        end
+        if not br_y then return true end
 
         if mirror_x then
             local original_ul_x, original_ul_y = ul_x, ul_y
@@ -112,7 +108,11 @@ function RPGBB:RenderAtlasAccent(option, state, context, atlas, render_key)
     local base_texture_height = context.frame_height * height_multiplier * scale
     local texture_height = base_texture_height * height_scale
     local texture_width = base_texture_height
-        * GetAtlasAspectRatio(atlas, option.fallback_width, option.fallback_height)
+        * GetAtlasAspectRatio(
+            atlas,
+            option.fallback_width,
+            option.fallback_height
+        )
         * width_multiplier
         * width_scale
 

@@ -1,0 +1,94 @@
+base: lua51
+globals:
+    BossTargetFrameContainer:
+        any: true
+    BreakUpLargeNumbers:
+        any: true
+    C_Texture:
+        any: true
+    C_Timer:
+        any: true
+    CopyTable:
+        any: true
+    CreateColor:
+        any: true
+    CreateFont:
+        any: true
+    CreateFrame:
+        any: true
+    CreateSettingsButtonInitializer:
+        any: true
+    CreateSettingsListSectionHeaderInitializer:
+        any: true
+    CurveConstants:
+        any: true
+    DEFAULT_CHAT_FRAME:
+        any: true
+    EventRegistry:
+        any: true
+    GameFontHighlightSmall:
+        any: true
+    GetRealmName:
+        any: true
+    InCombatLockdown:
+        any: true
+    issecretvalue:
+        any: true
+    LibStub:
+        any: true
+    MenuUtil:
+        any: true
+    MinimalSliderWithSteppersMixin:
+        any: true
+    NineSliceLayouts:
+        property: new-fields
+    NineSliceUtil:
+        any: true
+    PixelUtil:
+        any: true
+    RegisterAttributeDriver:
+        any: true
+    RPGBossBarDB:
+        any: true
+    RPGBossBarGlobalDB:
+        any: true
+    RPGBossBarProfiles:
+        property: full-write
+    Settings:
+        any: true
+    SLASH_RPGBOSSBAR1:
+        property: full-write
+    SlashCmdList:
+        property: new-fields
+    StaticPopup_Show:
+        any: true
+    StaticPopupDialogs:
+        property: new-fields
+    strupper:
+        any: true
+    UIParent:
+        any: true
+    UnitCanAttack:
+        any: true
+    UnitClassification:
+        any: true
+    UnitExists:
+        any: true
+    UnitHealth:
+        any: true
+    UnitHealthMax:
+        any: true
+    UnitHealthPercent:
+        any: true
+    UnitIsDeadOrGhost:
+        any: true
+    UnitName:
+        any: true
+    UnitPowerMax:
+        any: true
+    UnitPowerPercent:
+        any: true
+    UnregisterAttributeDriver:
+        any: true
+    wipe:
+        any: true

@@ -1,4 +1,4 @@
-local ADDON_NAME, addon = ...
+local _, addon = ...
 
 local anchor_points = {
     BOTTOM = true,
@@ -62,8 +62,8 @@ addon.db_defaults = {
             outline = "OUTLINESLUG",
             color = { r = 1, g = 1, b = 1, a = 1 },
             offset = {
-                y = 0
-            }
+                y = 0,
+            },
         },
         percent_font = {
             enabled = true,
@@ -82,7 +82,7 @@ addon.db_defaults = {
         },
         spark = {
             atlas = "GarrMission_EncounterBar-Spark",
-            color = { r = 229/255, g = 167/255, b = 255/255, a = 1 },
+            color = { r = 229 / 255, g = 167 / 255, b = 255 / 255, a = 1 },
             blend_mode = "ADD",
             width = 10,
             height_multi = 2.3,
@@ -133,7 +133,7 @@ addon.db_defaults = {
     accents = {
         copy_healthbar_texture_color = false,
         left = {
-            color = { r = 70/255, g = 34/255, b = 106/255, a = 1 },
+            color = { r = 70 / 255, g = 34 / 255, b = 106 / 255, a = 1 },
             selected = "sgvigor-dark-side",
             custom_atlas = "",
             desaturated = false,
@@ -149,7 +149,7 @@ addon.db_defaults = {
             },
         },
         right = {
-            color = { r = 70/255, g = 34/255, b = 106/255, a = 1 },
+            color = { r = 70 / 255, g = 34 / 255, b = 106 / 255, a = 1 },
             selected = "sgvigor-dark-side",
             custom_atlas = "",
             desaturated = false,
@@ -165,7 +165,7 @@ addon.db_defaults = {
             },
         },
         center = {
-            color = { r = 70/255, g = 34/255, b = 106/255, a = 1 },
+            color = { r = 70 / 255, g = 34 / 255, b = 106 / 255, a = 1 },
             selected = "sgvigor-dark-center",
             custom_atlas = "",
             desaturated = false,
@@ -180,7 +180,7 @@ addon.db_defaults = {
                 y = 0,
             },
         },
-    }
+    },
 }
 
 addon.db_validation = {

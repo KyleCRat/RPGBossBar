@@ -1,4 +1,4 @@
-local ADDON_NAME, RPGBB = ...
+local _, RPGBB = ...
 
 RPGBB.accent_groups = RPGBB.accent_groups or {}
 RPGBB.accent_options = RPGBB.accent_options or {}
@@ -16,28 +16,20 @@ local default_accent_texture_keys = {
 }
 
 local function HideAccentTexture(texture)
-    if not texture then
-        return
-    end
+    if not texture then return end
 
     texture:Hide()
     texture:ClearAllPoints()
 
-    if texture.SetRotation then
-        texture:SetRotation(0)
-    end
+    if texture.SetRotation then texture:SetRotation(0) end
 end
 
 local function ApplyTextureMirror(texture, mirror_x, mirror_y)
-    if not mirror_x and not mirror_y then
-        return
-    end
+    if not mirror_x and not mirror_y then return end
 
     local ul_x, ul_y, bl_x, bl_y, ur_x, ur_y, br_x, br_y = texture:GetTexCoord()
 
-    if not br_y then
-        return
-    end
+    if not br_y then return end
 
     if mirror_x then
         local original_ul_x, original_ul_y = ul_x, ul_y
@@ -63,14 +55,10 @@ local function ApplyTextureMirror(texture, mirror_x, mirror_y)
 end
 
 local function ResetTextureAtlasCoords(texture, atlas)
-    if type(atlas) ~= "string" or atlas == "" then
-        return
-    end
+    if type(atlas) ~= "string" or atlas == "" then return end
 
     local ok = pcall(texture.SetAtlas, texture, atlas, false, nil, true)
-    if not ok then
-        pcall(texture.SetAtlas, texture, atlas)
-    end
+    if not ok then pcall(texture.SetAtlas, texture, atlas) end
 end
 
 function RPGBB:EnsureAccentFrame(state, parent)
@@ -83,18 +71,22 @@ function RPGBB:EnsureAccentFrame(state, parent)
     return state.frame
 end
 
-function RPGBB:EnsureAccentTexture(state, key, layer, sublevel, atlas, desaturated)
+function RPGBB:EnsureAccentTexture(
+    state,
+    key,
+    layer,
+    sublevel,
+    atlas,
+    desaturated
+)
     if not state[key] then
-        state[key] = state.frame:CreateTexture(nil, layer or "ARTWORK", nil, sublevel)
+        state[key] =
+            state.frame:CreateTexture(nil, layer or "ARTWORK", nil, sublevel)
     end
 
-    if atlas then
-        state[key]:SetAtlas(atlas)
-    end
+    if atlas then state[key]:SetAtlas(atlas) end
 
-    if desaturated ~= nil then
-        state[key]:SetDesaturated(desaturated)
-    end
+    if desaturated ~= nil then state[key]:SetDesaturated(desaturated) end
 
     state[key]:Show()
 
@@ -102,9 +94,7 @@ function RPGBB:EnsureAccentTexture(state, key, layer, sublevel, atlas, desaturat
 end
 
 local function PrepareAccentGroupState(group, state, context)
-    if group.manageFrame == false then
-        return
-    end
+    if group.manageFrame == false then return end
 
     RPGBB:EnsureAccentFrame(state, context.parent)
 
@@ -113,9 +103,7 @@ local function PrepareAccentGroupState(group, state, context)
     state.frame:SetFrameLevel(context.frame_level)
     state.frame:Show()
 
-    if not group.textures then
-        return
-    end
+    if not group.textures then return end
 
     state.managed_texture_keys = state.managed_texture_keys or {}
     state.managed_texture_atlases = state.managed_texture_atlases or {}
@@ -136,9 +124,7 @@ local function PrepareAccentGroupState(group, state, context)
 end
 
 local function ApplyAccentGroupTransforms(group, state, context)
-    if not state or not state.managed_texture_keys then
-        return
-    end
+    if not state or not state.managed_texture_keys then return end
 
     local config = context.config or {}
     local scale = tonumber(config.scale) or 1
@@ -160,10 +146,12 @@ local function ApplyAccentGroupTransforms(group, state, context)
     local effective_width_scale = scale * width_scale
     local effective_height_scale = scale * height_scale
 
-    if effective_width_scale == 1
+    if
+        effective_width_scale == 1
         and effective_height_scale == 1
         and not supports_rotation
-        and not supports_mirror then
+        and not supports_mirror
+    then
         return
     end
 
@@ -174,11 +162,17 @@ local function ApplyAccentGroupTransforms(group, state, context)
             local width, height = texture:GetSize()
 
             if supports_mirror and state.managed_texture_atlases then
-                ResetTextureAtlasCoords(texture, state.managed_texture_atlases[key])
+                ResetTextureAtlasCoords(
+                    texture,
+                    state.managed_texture_atlases[key]
+                )
             end
 
             if width and height and width > 0 and height > 0 then
-                texture:SetSize(width * effective_width_scale, height * effective_height_scale)
+                texture:SetSize(
+                    width * effective_width_scale,
+                    height * effective_height_scale
+                )
             end
 
             if supports_rotation and texture.SetRotation then
@@ -193,8 +187,15 @@ local function ApplyAccentGroupTransforms(group, state, context)
 end
 
 function RPGBB:RegisterAccentGroup(group)
-    if type(group) ~= "table" or not group.id or type(group.Render) ~= "function" then
-        error("RPGBB:RegisterAccentGroup requires a group table with id and Render function", 2)
+    if
+        type(group) ~= "table"
+        or not group.id
+        or type(group.Render) ~= "function"
+    then
+        error(
+            "RPGBB:RegisterAccentGroup requires a group table with id and Render function",
+            2
+        )
     end
 
     group.slots = group.slots or {}
@@ -215,7 +216,11 @@ function RPGBB:GetAccentGroup(id)
 end
 
 function RPGBB:RegisterAccentOption(option)
-    if type(option) ~= "table" or type(option.id) ~= "string" or option.id == "" then
+    if
+        type(option) ~= "table"
+        or type(option.id) ~= "string"
+        or option.id == ""
+    then
         error("RPGBB:RegisterAccentOption requires an option table with id", 2)
     end
 
@@ -234,15 +239,15 @@ function RPGBB:GetAccentOption(id)
 end
 
 function RPGBB:AccentGroupSupportsSlot(group, slot)
-    if not group or not slot then
-        return true
-    end
+    if not group or not slot then return true end
 
-    if group.slots and group.slots[slot] then
-        return true
-    end
+    if group.slots and group.slots[slot] then return true end
 
-    if group.mirrorable and IsSideSlot(group.native_side) and IsSideSlot(slot) then
+    if
+        group.mirrorable
+        and IsSideSlot(group.native_side)
+        and IsSideSlot(slot)
+    then
         return true
     end
 
@@ -266,9 +271,7 @@ function RPGBB:GetAccentGroupsForSlot(slot)
 end
 
 function RPGBB:AccentOptionSupportsSlot(option, slot)
-    if not option or not slot then
-        return true
-    end
+    if not option or not slot then return true end
 
     if option.kind == "group" then
         local group = RPGBB:GetAccentGroup(option.group or option.id)
@@ -280,19 +283,13 @@ function RPGBB:AccentOptionSupportsSlot(option, slot)
 end
 
 function RPGBB:AccentOptionSupportsAdvanced(option, capability)
-    if not option then
-        return false
-    end
+    if not option then return false end
 
-    if option.kind == "atlas" then
-        return true
-    end
+    if option.kind == "atlas" then return true end
 
     if option.kind == "group" then
         local group = RPGBB:GetAccentGroup(option.group or option.id)
-        if not group then
-            return false
-        end
+        if not group then return false end
 
         if capability == "scale" then
             return group.supportsScale == true
@@ -324,17 +321,11 @@ function RPGBB:GetAccentOptionsForSlot(slot)
 end
 
 function RPGBB:GetAccentMirrorState(group, context)
-    if not group or not group.mirrorable then
-        return false
-    end
+    if not group or not group.mirrorable then return false end
 
-    if context.mirrored ~= nil then
-        return context.mirrored
-    end
+    if context.mirrored ~= nil then return context.mirrored end
 
-    if context.mirror ~= nil then
-        return context.mirror
-    end
+    if context.mirror ~= nil then return context.mirror end
 
     return IsSideSlot(group.native_side)
         and IsSideSlot(context.side)
@@ -342,9 +333,7 @@ function RPGBB:GetAccentMirrorState(group, context)
 end
 
 function RPGBB:HideAccentGroup(state)
-    if not state then
-        return
-    end
+    if not state then return end
 
     for _, key in ipairs(default_accent_texture_keys) do
         HideAccentTexture(state[key])
@@ -437,11 +426,21 @@ function RPGBB:RenderAccentSelection(id, state, context)
     end
 
     if option.kind == "atlas" then
-        return RPGBB:RenderAtlasAccent(option, state, context, option.atlas, "atlas")
+        return RPGBB:RenderAtlasAccent(
+            option,
+            state,
+            context,
+            option.atlas,
+            "atlas"
+        )
     end
 
     if option.kind == "group" then
-        return RPGBB:RenderAccentGroup(option.group or option.id, state, context)
+        return RPGBB:RenderAccentGroup(
+            option.group or option.id,
+            state,
+            context
+        )
     end
 
     RPGBB:HideAccentGroup(state)

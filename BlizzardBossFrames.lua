@@ -1,4 +1,4 @@
-local ADDON_NAME, RPGBB = ...
+local _, RPGBB = ...
 
 local events = CreateFrame("Frame")
 local hiddenBossFrame
@@ -38,7 +38,7 @@ function RPGBB:UpdateBlizzardBossFrameVisibility()
     end
 end
 
-events:SetScript("OnEvent", function(self, event, addonName)
+events:SetScript("OnEvent", function(_self, event, addonName)
     if event == "PLAYER_REGEN_ENABLED" or addonName == "Blizzard_UnitFrame" then
         RPGBB:UpdateBlizzardBossFrameVisibility()
     end

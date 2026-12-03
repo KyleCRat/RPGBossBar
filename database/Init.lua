@@ -1,6 +1,6 @@
-local ADDON_NAME, RPGBB = ...
+local _, RPGBB = ...
 
-local LibSimpleDB = LibStub('LibSimpleDB-1.0')
+local LibSimpleDB = LibStub("LibSimpleDB-2.0")
 
 function RPGBB.InitializeDB()
     RPGBB.MigrateOldDB()
@@ -12,9 +12,13 @@ function RPGBB.InitializeDB()
     RPGBossBarProfiles.accountMeta = RPGBossBarProfiles.accountMeta or {}
 
     local profileKey = RPGBB.GetActiveProfileKey()
-    RPGBossBarProfiles.profiles[profileKey] = RPGBossBarProfiles.profiles[profileKey] or {}
+    RPGBossBarProfiles.profiles[profileKey] = RPGBossBarProfiles.profiles[profileKey]
+        or {}
 
-    RPGBB.db = LibSimpleDB:New(RPGBossBarProfiles.profiles[profileKey], RPGBB.db_defaults)
+    RPGBB.db = LibSimpleDB:New(
+        RPGBossBarProfiles.profiles[profileKey],
+        RPGBB.db_defaults
+    )
 end
 
 function RPGBB.GetCharKey()
@@ -30,7 +34,8 @@ end
 function RPGBB.SetActiveProfile(profileKey)
     local charKey = RPGBB.GetCharKey()
     RPGBossBarProfiles.profileKeys[charKey] = profileKey
-    RPGBossBarProfiles.profiles[profileKey] = RPGBossBarProfiles.profiles[profileKey] or {}
+    RPGBossBarProfiles.profiles[profileKey] = RPGBossBarProfiles.profiles[profileKey]
+        or {}
 
     RPGBB.db:SetData(RPGBossBarProfiles.profiles[profileKey])
 end
@@ -46,13 +51,9 @@ function RPGBB.GetProfileList()
 end
 
 function RPGBB.CreateProfile(name)
-    if not name or name == "" then
-        return false
-    end
+    if not name or name == "" then return false end
 
-    if RPGBossBarProfiles.profiles[name] then
-        return false
-    end
+    if RPGBossBarProfiles.profiles[name] then return false end
 
     RPGBossBarProfiles.profiles[name] = {}
     RPGBossBarProfiles.profileMeta[name] = nil
@@ -61,13 +62,9 @@ function RPGBB.CreateProfile(name)
 end
 
 function RPGBB.DeleteProfile(name)
-    if not name or not RPGBossBarProfiles.profiles[name] then
-        return false
-    end
+    if not name or not RPGBossBarProfiles.profiles[name] then return false end
 
-    if name == RPGBB.GetActiveProfileKey() then
-        return false
-    end
+    if name == RPGBB.GetActiveProfileKey() then return false end
 
     RPGBossBarProfiles.profiles[name] = nil
     RPGBossBarProfiles.profileMeta[name] = nil
@@ -82,21 +79,16 @@ function RPGBB.DeleteProfile(name)
 end
 
 function RPGBB.RenameProfile(oldName, newName)
-    if not oldName or not newName or newName == "" then
-        return false
-    end
+    if not oldName or not newName or newName == "" then return false end
 
-    if not RPGBossBarProfiles.profiles[oldName] then
-        return false
-    end
+    if not RPGBossBarProfiles.profiles[oldName] then return false end
 
-    if RPGBossBarProfiles.profiles[newName] then
-        return false
-    end
+    if RPGBossBarProfiles.profiles[newName] then return false end
 
     RPGBossBarProfiles.profiles[newName] = RPGBossBarProfiles.profiles[oldName]
     RPGBossBarProfiles.profiles[oldName] = nil
-    RPGBossBarProfiles.profileMeta[newName] = RPGBossBarProfiles.profileMeta[oldName]
+    RPGBossBarProfiles.profileMeta[newName] =
+        RPGBossBarProfiles.profileMeta[oldName]
     RPGBossBarProfiles.profileMeta[oldName] = nil
 
     for charKey, profileKey in pairs(RPGBossBarProfiles.profileKeys) do
@@ -110,9 +102,7 @@ end
 
 function RPGBB.CopyProfile(sourceName)
     local source = RPGBossBarProfiles.profiles[sourceName]
-    if not source then
-        return false
-    end
+    if not source then return false end
 
     local activeKey = RPGBB.GetActiveProfileKey()
     local dest = RPGBossBarProfiles.profiles[activeKey]
@@ -127,7 +117,8 @@ function RPGBB.CopyProfile(sourceName)
     end
 
     if RPGBossBarProfiles.profileMeta[sourceName] then
-        RPGBossBarProfiles.profileMeta[activeKey] = CopyTable(RPGBossBarProfiles.profileMeta[sourceName])
+        RPGBossBarProfiles.profileMeta[activeKey] =
+            CopyTable(RPGBossBarProfiles.profileMeta[sourceName])
     else
         RPGBossBarProfiles.profileMeta[activeKey] = nil
     end
@@ -187,9 +178,7 @@ end
 
 function RPGBB.MigrateCharacterDB()
     local sv = RPGBossBarDB
-    if not sv or not next(sv) then
-        return
-    end
+    if not sv or not next(sv) then return end
 
     -- If the per-char DB has a "global" key, it's old-format data
     -- (new format never writes to RPGBossBarDB)
@@ -213,9 +202,7 @@ function RPGBB.MigrateCharacterDB()
     -- Collect old settings (everything except the "global" flag)
     local charData = {}
     for k, v in pairs(sv) do
-        if k ~= "global" then
-            charData[k] = v
-        end
+        if k ~= "global" then charData[k] = v end
     end
 
     -- Store as a profile named after the character

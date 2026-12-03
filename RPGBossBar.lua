@@ -11,14 +11,13 @@ local test_frame_count = 2
 local verbose = false
 
 --- Strata levels
-local POWER_BAR_LEVEL    = 3
+local POWER_BAR_LEVEL = 3
 local POWER_BORDER_LEVEL = 4
-local HEALTH_BAR_LEVEL   = 5
+local HEALTH_BAR_LEVEL = 5
 local FRAME_BORDER_LEVEL = 10
-local SPARK_LEVEL        = 11
-local TEXT_LEVEL         = 12
-local GRAPHICS_LEVEL     = 15
-
+local SPARK_LEVEL = 11
+local TEXT_LEVEL = 12
+local GRAPHICS_LEVEL = 15
 
 -------------------------------------------------------------------------------
 --- Runtime State
@@ -32,11 +31,10 @@ function RPGBB:IsTrackingTarget()
 end
 
 function RPGBB:GetMaxBossFrames()
-    if RPGBB:IsTrackingTarget() then
-        return 1
-    end
+    if RPGBB:IsTrackingTarget() then return 1 end
 
-    local count = tonumber(RPGBB.db:Get("frame", "max_frames")) or RPGBB.db_defaults.frame.max_frames
+    local count = tonumber(RPGBB.db:Get("frame", "max_frames"))
+        or RPGBB.db_defaults.frame.max_frames
 
     return math.max(1, math.min(5, math.floor(count)))
 end
@@ -60,7 +58,9 @@ local function GetTrackedUnits()
     if RPGBB:IsTrackingTarget() then
         local unit = GetTargetUnit()
         if unit then
-            if not UnitIsDeadOrGhost(unit) and UnitCanAttack("player", unit) then
+            if
+                not UnitIsDeadOrGhost(unit) and UnitCanAttack("player", unit)
+            then
                 boss_frames[1] = unit
             end
         elseif testing then
@@ -84,14 +84,11 @@ local function GetTrackedUnits()
             end
         end
 
-        if #boss_frames >= max_frames then
-            break
-        end
+        if #boss_frames >= max_frames then break end
     end
 
     return boss_frames
 end
-
 
 -------------------------------------------------------------------------------
 --- Border Rendering
@@ -110,19 +107,13 @@ local NINE_SLICE_PIECES = {
 }
 
 local function HideNineSliceBorder(frame)
-    if not frame then
-        return
-    end
+    if not frame then return end
 
     for _, pieceName in ipairs(NINE_SLICE_PIECES) do
-        if frame[pieceName] then
-            frame[pieceName]:Hide()
-        end
+        if frame[pieceName] then frame[pieceName]:Hide() end
     end
 
-    if frame.FullAtlas then
-        frame.FullAtlas:Hide()
-    end
+    if frame.FullAtlas then frame.FullAtlas:Hide() end
 
     if frame.FullAtlasTopTiles then
         for _, texture in ipairs(frame.FullAtlasTopTiles) do
@@ -136,22 +127,21 @@ local function HideNineSliceBorder(frame)
         end
     end
 
-    if frame.HorizontalTopEdge then
-        frame.HorizontalTopEdge:Hide()
-    end
+    if frame.HorizontalTopEdge then frame.HorizontalTopEdge:Hide() end
 
-    if frame.HorizontalBottomEdge then
-        frame.HorizontalBottomEdge:Hide()
-    end
+    if frame.HorizontalBottomEdge then frame.HorizontalBottomEdge:Hide() end
 
     frame:Hide()
 end
 
-local function SetFullAtlasTileTexture(texture, atlasInfo, crop, visibleFraction)
+local function SetFullAtlasTileTexture(
+    texture,
+    atlasInfo,
+    crop,
+    visibleFraction
+)
     local textureAsset = atlasInfo.file or atlasInfo.filename
-    if not textureAsset then
-        return false
-    end
+    if not textureAsset then return false end
 
     local atlasWidth = atlasInfo.rightTexCoord - atlasInfo.leftTexCoord
     local atlasHeight = atlasInfo.bottomTexCoord - atlasInfo.topTexCoord
@@ -161,7 +151,12 @@ local function SetFullAtlasTileTexture(texture, atlasInfo, crop, visibleFraction
     local bottom = atlasInfo.topTexCoord + crop.bottom * atlasHeight
 
     texture:SetTexture(textureAsset)
-    texture:SetTexCoord(left, left + (right - left) * visibleFraction, top, bottom)
+    texture:SetTexCoord(
+        left,
+        left + (right - left) * visibleFraction,
+        top,
+        bottom
+    )
 
     return true
 end
@@ -169,9 +164,7 @@ end
 local function ShowFullAtlasEdgeTiles(frame, style, borderSize, r, g, b, a)
     local fullAtlas = style.fullAtlas
     local atlasInfo = C_Texture.GetAtlasInfo(fullAtlas.atlas)
-    if not atlasInfo then
-        return false
-    end
+    if not atlasInfo then return false end
 
     local sampleLeft = fullAtlas.sampleLeft or 0.25
     local sampleRight = fullAtlas.sampleRight or 0.75
@@ -179,9 +172,7 @@ local function ShowFullAtlasEdgeTiles(frame, style, borderSize, r, g, b, a)
     local bottomTop = fullAtlas.bottomTop or 0.90
     local sourceWidth = atlasInfo.width * (sampleRight - sampleLeft)
     local sourceHeight = atlasInfo.height * topBottom
-    if sourceWidth <= 0 or sourceHeight <= 0 then
-        return false
-    end
+    if sourceWidth <= 0 or sourceHeight <= 0 then return false end
 
     local tileWidth = borderSize * sourceWidth / sourceHeight
     local frameWidth = frame:GetWidth()
@@ -217,7 +208,14 @@ local function ShowFullAtlasEdgeTiles(frame, style, borderSize, r, g, b, a)
         topTexture:ClearAllPoints()
         topTexture:SetPoint("TOPLEFT", frame, "TOPLEFT", x, 0)
         topTexture:SetSize(width, borderSize)
-        if not SetFullAtlasTileTexture(topTexture, atlasInfo, topCrop, visibleFraction) then
+        if
+            not SetFullAtlasTileTexture(
+                topTexture,
+                atlasInfo,
+                topCrop,
+                visibleFraction
+            )
+        then
             return false
         end
         topTexture:SetVertexColor(r, g, b, a)
@@ -232,7 +230,14 @@ local function ShowFullAtlasEdgeTiles(frame, style, borderSize, r, g, b, a)
         bottomTexture:ClearAllPoints()
         bottomTexture:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", x, 0)
         bottomTexture:SetSize(width, borderSize)
-        if not SetFullAtlasTileTexture(bottomTexture, atlasInfo, bottomCrop, visibleFraction) then
+        if
+            not SetFullAtlasTileTexture(
+                bottomTexture,
+                atlasInfo,
+                bottomCrop,
+                visibleFraction
+            )
+        then
             return false
         end
         bottomTexture:SetVertexColor(r, g, b, a)
@@ -257,9 +262,7 @@ local function ShowModernBorder(frame, style, borderSize, r, g, b, a)
         NineSliceUtil.ApplyLayout(frame, layout, style.textureKit)
 
         for _, pieceName in ipairs(NINE_SLICE_PIECES) do
-            if frame[pieceName] then
-                frame[pieceName]:Hide()
-            end
+            if frame[pieceName] then frame[pieceName]:Hide() end
         end
 
         frame.TopEdge:ClearAllPoints()
@@ -319,43 +322,72 @@ local function ShowModernBorder(frame, style, borderSize, r, g, b, a)
     frame:Show()
 end
 
-local function UpdateBorderForFrame(target_frame, border_state, border_scale, border_name, nine_slice_name)
+local function UpdateBorderForFrame(
+    target_frame,
+    border_state,
+    border_scale,
+    border_name,
+    nine_slice_name
+)
     border_state = border_state or {}
     border_scale = border_scale or 1
 
     local border_texture = RPGBB.db:Get("frame", "border", "texture")
-    local border_r, border_g, border_b, border_a = RPGBB.db:GetColor("frame", "border", "color")
+    local border_r, border_g, border_b, border_a =
+        RPGBB.db:GetColor("frame", "border", "color")
     local border_size = RPGBB.db:Get("frame", "border", "size") * border_scale
-    local border_offset = RPGBB.db:Get("frame", "border", "offset") * border_scale
+    local border_offset = RPGBB.db:Get("frame", "border", "offset")
+        * border_scale
     local nine_slice_style = RPGBB:GetNineSliceBorderStyle(border_texture)
 
     -- Fall back cleanly if a profile references a style no longer in the
     -- curated list.
-    if not nine_slice_style and type(border_texture) == "string"
-        and border_texture:match("^nineslice:") then
+    if
+        not nine_slice_style
+        and type(border_texture) == "string"
+        and border_texture:match("^nineslice:")
+    then
         border_texture = RPGBB.db:GetDefault("frame", "border", "texture")
     end
 
     if not border_state.border then
-        border_state.border = CreateFrame("Frame", border_name, target_frame, "BackdropTemplate")
+        border_state.border =
+            CreateFrame("Frame", border_name, target_frame, "BackdropTemplate")
     else
         border_state.border:SetParent(target_frame)
     end
-    border_state.border:SetFrameLevel(target_frame:GetFrameLevel() + FRAME_BORDER_LEVEL)
+    border_state.border:SetFrameLevel(
+        target_frame:GetFrameLevel() + FRAME_BORDER_LEVEL
+    )
 
     if not border_state.nineSliceBorder then
-        border_state.nineSliceBorder = CreateFrame("Frame", nine_slice_name, target_frame)
+        border_state.nineSliceBorder =
+            CreateFrame("Frame", nine_slice_name, target_frame)
     else
         border_state.nineSliceBorder:SetParent(target_frame)
     end
-    border_state.nineSliceBorder:SetFrameLevel(target_frame:GetFrameLevel() + FRAME_BORDER_LEVEL)
+    border_state.nineSliceBorder:SetFrameLevel(
+        target_frame:GetFrameLevel() + FRAME_BORDER_LEVEL
+    )
 
     if nine_slice_style then
         border_state.border:Hide()
 
         border_state.nineSliceBorder:ClearAllPoints()
-        border_state.nineSliceBorder:SetPoint("TOPLEFT", target_frame, "TOPLEFT", -border_offset, border_offset)
-        border_state.nineSliceBorder:SetPoint("BOTTOMRIGHT", target_frame, "BOTTOMRIGHT", border_offset, -border_offset)
+        border_state.nineSliceBorder:SetPoint(
+            "TOPLEFT",
+            target_frame,
+            "TOPLEFT",
+            -border_offset,
+            border_offset
+        )
+        border_state.nineSliceBorder:SetPoint(
+            "BOTTOMRIGHT",
+            target_frame,
+            "BOTTOMRIGHT",
+            border_offset,
+            -border_offset
+        )
         ShowModernBorder(
             border_state.nineSliceBorder,
             nine_slice_style,
@@ -369,8 +401,20 @@ local function UpdateBorderForFrame(target_frame, border_state, border_scale, bo
         HideNineSliceBorder(border_state.nineSliceBorder)
 
         border_state.border:ClearAllPoints()
-        border_state.border:SetPoint("TOPLEFT", target_frame, "TOPLEFT", -border_offset, border_offset)
-        border_state.border:SetPoint("BOTTOMRIGHT", target_frame, "BOTTOMRIGHT", border_offset, -border_offset)
+        border_state.border:SetPoint(
+            "TOPLEFT",
+            target_frame,
+            "TOPLEFT",
+            -border_offset,
+            border_offset
+        )
+        border_state.border:SetPoint(
+            "BOTTOMRIGHT",
+            target_frame,
+            "BOTTOMRIGHT",
+            border_offset,
+            -border_offset
+        )
         border_state.border:SetBackdrop({
             edgeFile = border_texture or nil,
             edgeSize = border_size,
@@ -381,7 +425,12 @@ local function UpdateBorderForFrame(target_frame, border_state, border_scale, bo
                 bottom = 0,
             },
         })
-        border_state.border:SetBackdropBorderColor(border_r, border_g, border_b, border_a)
+        border_state.border:SetBackdropBorderColor(
+            border_r,
+            border_g,
+            border_b,
+            border_a
+        )
         border_state.border:Show()
     end
 
@@ -402,9 +451,7 @@ local function UpdateFrameBorder()
 end
 
 local function UpdateFrameBackground(frame)
-    if not frame.bg then
-        frame.bg = frame:CreateTexture(nil, "BACKGROUND")
-    end
+    if not frame.bg then frame.bg = frame:CreateTexture(nil, "BACKGROUND") end
 
     frame.bg:ClearAllPoints()
     frame.bg:SetAllPoints(frame)
@@ -433,29 +480,27 @@ local function GetVerticalOffset()
 end
 
 local function GetVerticalSecondaryScale()
-    local scale = tonumber(RPGBB.db:Get("frame", "vertical_secondary_scale")) or 1
+    local scale = tonumber(RPGBB.db:Get("frame", "vertical_secondary_scale"))
+        or 1
 
     return math.max(0.1, math.min(1, scale))
 end
 
 local function GetVerticalSecondaryWidth()
-    local width = tonumber(RPGBB.db:Get("frame", "vertical_secondary_width")) or 1
+    local width = tonumber(RPGBB.db:Get("frame", "vertical_secondary_width"))
+        or 1
 
     return math.max(0.1, math.min(1, width))
 end
 
 local function GetBossBarScale(index, is_vertical)
-    if is_vertical and index > 1 then
-        return GetVerticalSecondaryScale()
-    end
+    if is_vertical and index > 1 then return GetVerticalSecondaryScale() end
 
     return 1
 end
 
 local function GetBossBarWidthScale(index, is_vertical)
-    if is_vertical and index > 1 then
-        return GetVerticalSecondaryWidth()
-    end
+    if is_vertical and index > 1 then return GetVerticalSecondaryWidth() end
 
     return 1
 end
@@ -472,7 +517,10 @@ local function GetPowerBarFootprint(boss_frame_count, scale)
     local power_bar_offset_y = RPGBB.db:Get("power", "offset_y") or 0
     local power_border_offset = RPGBB.db:Get("power", "border", "offset") or 0
 
-    return math.max(0, (power_bar_height - power_bar_offset_y + power_border_offset) * scale)
+    return math.max(
+        0,
+        (power_bar_height - power_bar_offset_y + power_border_offset) * scale
+    )
 end
 
 local function UpdateMainFrameSize(frame_width, frame_height)
@@ -480,15 +528,21 @@ local function UpdateMainFrameSize(frame_width, frame_height)
 end
 
 local function HideVerticalRowFrame(health_bar)
-    if not health_bar or not health_bar.row_frame then
-        return
-    end
+    if not health_bar or not health_bar.row_frame then return end
 
     health_bar.row_frame:Hide()
     health_bar.row_frame:ClearAllPoints()
 end
 
-local function GetBossRowContainer(health_bar, index, is_vertical, width, height, y_offset, scale)
+local function GetBossRowContainer(
+    health_bar,
+    index,
+    is_vertical,
+    width,
+    height,
+    y_offset,
+    scale
+)
     if not is_vertical or index == 1 then
         HideVerticalRowFrame(health_bar)
 
@@ -514,7 +568,6 @@ local function GetBossRowContainer(health_bar, index, is_vertical, width, height
     return health_bar.row_frame
 end
 
-
 ---------------------------------------------------------------------------
 --- Main Frame / Container
 ---------------------------------------------------------------------------
@@ -536,16 +589,21 @@ local registered_target_tracking
 
 local function UpdateTrackingEvents()
     local track_target = RPGBB:IsTrackingTarget()
-    if registered_target_tracking == track_target then
-        return
-    end
+    if registered_target_tracking == track_target then return end
 
     for _, event in ipairs(tracked_unit_events) do
         RPGBB.frame:UnregisterEvent(event)
         if track_target then
             RPGBB.frame:RegisterUnitEvent(event, "target", "softenemy")
         else
-            RPGBB.frame:RegisterUnitEvent(event, "boss1", "boss2", "boss3", "boss4", "boss5")
+            RPGBB.frame:RegisterUnitEvent(
+                event,
+                "boss1",
+                "boss2",
+                "boss3",
+                "boss4",
+                "boss5"
+            )
         end
     end
 
@@ -553,7 +611,12 @@ local function UpdateTrackingEvents()
         RPGBB.frame:RegisterEvent("PLAYER_TARGET_CHANGED")
         RPGBB.frame:RegisterEvent("PLAYER_SOFT_ENEMY_CHANGED")
         RPGBB.frame:RegisterUnitEvent("UNIT_NAME_UPDATE", "target", "softenemy")
-        RPGBB.frame:RegisterUnitEvent("UNIT_FACTION", "player", "target", "softenemy")
+        RPGBB.frame:RegisterUnitEvent(
+            "UNIT_FACTION",
+            "player",
+            "target",
+            "softenemy"
+        )
         RPGBB.frame:UnregisterEvent("INSTANCE_ENCOUNTER_ENGAGE_UNIT")
     else
         RPGBB.frame:UnregisterEvent("PLAYER_TARGET_CHANGED")
@@ -566,7 +629,6 @@ local function UpdateTrackingEvents()
     registered_target_tracking = track_target
 end
 
-
 -------------------------------------------------------------------------------
 --- Frame Lifecycle
 -------------------------------------------------------------------------------
@@ -577,21 +639,22 @@ function RPGBB:InitOrUpdateFrame()
     RPGBB:UpdateBlizzardBossFrameVisibility()
 
     local frame_height = RPGBB.db:Get("frame", "height")
-    local frame_width  = RPGBB.db:Get("frame", "width")
+    local frame_width = RPGBB.db:Get("frame", "width")
 
     RPGBB.frame:ClearAllPoints()
-    RPGBB.frame:SetPoint(RPGBB.db:Get("frame", "position", "point"),
-                         UIParent,
-                         RPGBB.db:Get("frame", "position", "relative_point"),
-                         RPGBB.db:Get("frame", "position", "x"),
-                         RPGBB.db:Get("frame", "position", "y"))
+    RPGBB.frame:SetPoint(
+        RPGBB.db:Get("frame", "position", "point"),
+        UIParent,
+        RPGBB.db:Get("frame", "position", "relative_point"),
+        RPGBB.db:Get("frame", "position", "x"),
+        RPGBB.db:Get("frame", "position", "y")
+    )
     UpdateMainFrameSize(frame_width, frame_height)
 
     -- Create container's background
     UpdateFrameBackground(RPGBB.frame)
 
     UpdateFrameBorder()
-
 
     ---------------------------------------------------------------------------
     --- Accent Groups
@@ -612,7 +675,7 @@ function RPGBB:InitOrUpdateFrame()
     accent_context.offset_x = RPGBB.db:Get("accents", "left", "offset", "x")
     accent_context.offset_y = RPGBB.db:Get("accents", "left", "offset", "y")
     RPGBB.leftAccentGroup = RPGBB:RenderAccentSelection(
-        left_accent.selected,
+        RPGBB.db:Get("accents", "left", "selected"),
         RPGBB.leftAccentGroup,
         accent_context
     )
@@ -623,11 +686,10 @@ function RPGBB:InitOrUpdateFrame()
     accent_context.offset_x = RPGBB.db:Get("accents", "right", "offset", "x")
     accent_context.offset_y = RPGBB.db:Get("accents", "right", "offset", "y")
     RPGBB.rightAccentGroup = RPGBB:RenderAccentSelection(
-        right_accent.selected,
+        RPGBB.db:Get("accents", "right", "selected"),
         RPGBB.rightAccentGroup,
         accent_context
     )
-
 
     ---------------------------------------------------------------------------
     --- Font
@@ -640,15 +702,36 @@ function RPGBB:InitOrUpdateFrame()
         RPGBB.db:GetColor("health", "font", "color")
 
     RPGBB.health_font = CreateFont("RPGBossBarHealthFont")
-    RPGBB.health_font:SetFont(health_font, health_font_size, health_font_outline)
-    RPGBB.health_font:SetTextColor(health_font_r, health_font_g, health_font_b, health_font_a)
+    RPGBB.health_font:SetFont(
+        health_font,
+        health_font_size,
+        health_font_outline
+    )
+    RPGBB.health_font:SetTextColor(
+        health_font_r,
+        health_font_g,
+        health_font_b,
+        health_font_a
+    )
 
-    local health_percent_font_outline = RPGBB.db:Get("health", "percent_font", "outline") or ""
+    local health_percent_font_outline = RPGBB.db:Get(
+        "health",
+        "percent_font",
+        "outline"
+    ) or ""
 
     RPGBB.health_percent_font = CreateFont("RPGBossBarHealthPercentFont")
-    RPGBB.health_percent_font:SetFont(health_font, health_font_size, health_percent_font_outline)
-    RPGBB.health_percent_font:SetTextColor(health_font_r, health_font_g, health_font_b, health_font_a)
-
+    RPGBB.health_percent_font:SetFont(
+        health_font,
+        health_font_size,
+        health_percent_font_outline
+    )
+    RPGBB.health_percent_font:SetTextColor(
+        health_font_r,
+        health_font_g,
+        health_font_b,
+        health_font_a
+    )
 
     local name_font = RPGBB.db:Get("name", "font", "font")
     local name_font_size = RPGBB.db:Get("name", "font", "size")
@@ -657,7 +740,6 @@ function RPGBB:InitOrUpdateFrame()
     RPGBB.name_font = CreateFont("RPGBossBarNameFont")
     RPGBB.name_font:SetFont(name_font, name_font_size, name_font_outline)
     RPGBB.name_font:SetTextColor(RPGBB.db:GetColor("name", "font", "color"))
-
 
     local power_font = RPGBB.db:Get("power", "font", "font")
     local power_font_size = RPGBB.db:Get("power", "font", "size")
@@ -671,7 +753,6 @@ function RPGBB:InitOrUpdateFrame()
     RPGBB:UpdateFrames()
     RPGBB.RefreshGeneralSettings()
 end
-
 
 -------------------------------------------------------------------------------
 --- Debug and Test Mode
@@ -718,9 +799,7 @@ function RPGBB:IsTesting()
 end
 
 function RPGBB:GetTestFrameCount()
-    if RPGBB:IsTrackingTarget() then
-        return 1
-    end
+    if RPGBB:IsTrackingTarget() then return 1 end
 
     return test_frame_count
 end
@@ -730,37 +809,42 @@ function RPGBB:ToggleTest(frame_count)
     frame_count = tonumber(frame_count) or 2
     frame_count = math.max(1, math.min(5, math.floor(frame_count))) -- Clamp between 1 and 5
 
-    RPGBB:VPrint("ToggleTest: received_frame_count_arg " .. ((frame_count and "true") or "false"))
-    RPGBB:VPrint("ToggleTest: frame_count: " .. frame_count .. " current_boss_frames_count " .. #RPGBB.current_boss_frames)
+    RPGBB:VPrint(
+        "ToggleTest: received_frame_count_arg "
+            .. ((frame_count and "true") or "false")
+    )
+    RPGBB:VPrint(
+        "ToggleTest: frame_count: "
+            .. frame_count
+            .. " current_boss_frames_count "
+            .. #RPGBB.current_boss_frames
+    )
 
     -- Toggle test if:
     --   We are not testing: Show
     --   We are testing: if no frame_count passed
     --                   or frame_count is the same as current test: Hide
-    if not testing or (not received_frame_count_arg
-                        or test_frame_count == frame_count) then
+    if
+        not testing
+        or (not received_frame_count_arg or test_frame_count == frame_count)
+    then
         testing = not testing
 
         RPGBB:Print("testing turned " .. (testing and "on" or "off"))
     end
 
-    if testing then
-        test_frame_count = frame_count
-    end
+    if testing then test_frame_count = frame_count end
 
     RPGBB:UpdateFrames()
     RPGBB.RefreshGeneralSettings()
 end
-
 
 -------------------------------------------------------------------------------
 --- Boss Frame Updates
 -------------------------------------------------------------------------------
 
 function RPGBB:UpdateHealth()
-    if IsShowingTestData() then
-        return
-    end
+    if IsShowingTestData() then return end
 
     for _, boss_frame in ipairs(RPGBB.current_boss_frames) do
         RPGBB:RenderHealthChanges(boss_frame)
@@ -768,9 +852,7 @@ function RPGBB:UpdateHealth()
 end
 
 function RPGBB:UpdatePower()
-    if IsShowingTestData() then
-        return
-    end
+    if IsShowingTestData() then return end
 
     for _, boss_frame in ipairs(RPGBB.current_boss_frames) do
         RPGBB:RenderPowerChanges(boss_frame)
@@ -778,28 +860,29 @@ function RPGBB:UpdatePower()
 end
 
 function RPGBB:BossFrameHasPower(boss_frame)
-    if IsShowingTestData() then
-        return true
-    end
+    if IsShowingTestData() then return true end
 
-    if not UnitExists(boss_frame) then
-        return false
-    end
+    if not UnitExists(boss_frame) then return false end
 
     local max_power = UnitPowerMax(boss_frame)
-    if issecretvalue and issecretvalue(max_power) then
-        return true
-    end
+    if issecretvalue and issecretvalue(max_power) then return true end
 
     return type(max_power) == "number" and max_power > 0
 end
 
-function RPGBB:RenderHealthChanges(boss_frame, abs_health, max_health, per_health)
+function RPGBB:RenderHealthChanges(
+    boss_frame,
+    abs_health,
+    max_health,
+    per_health
+)
     local health_bar = RPGBB.health_bars[boss_frame]
 
-    local abs_health = abs_health or UnitHealth(boss_frame)
-    local max_health = max_health or UnitHealthMax(boss_frame)
-    local per_health = per_health or UnitHealthPercent(boss_frame, true, CurveConstants.ScaleTo100) or 0
+    abs_health = abs_health or UnitHealth(boss_frame)
+    max_health = max_health or UnitHealthMax(boss_frame)
+    per_health = per_health
+        or UnitHealthPercent(boss_frame, true, CurveConstants.ScaleTo100)
+        or 0
 
     if health_bar and health_bar.frame then
         -- Render frame values
@@ -819,20 +902,17 @@ end
 
 function RPGBB:RenderPowerChanges(boss_frame, power_percent)
     local health_bar = RPGBB.health_bars[boss_frame]
-    if not health_bar or not health_bar.power_bar then
-        return
-    end
+    if not health_bar or not health_bar.power_bar then return end
 
-    local has_power = power_percent ~= nil or RPGBB:BossFrameHasPower(boss_frame)
+    local has_power = power_percent ~= nil
+        or RPGBB:BossFrameHasPower(boss_frame)
     health_bar.has_power = has_power
 
     if not has_power then
         health_bar.power_bar:SetValue(0)
         health_bar.power_bar:Hide()
 
-        if health_bar.power_border then
-            health_bar.power_border:Hide()
-        end
+        if health_bar.power_border then health_bar.power_border:Hide() end
 
         if health_bar.power_text then
             health_bar.power_text:SetText("")
@@ -842,18 +922,15 @@ function RPGBB:RenderPowerChanges(boss_frame, power_percent)
         return
     end
 
-    local per_power = power_percent or UnitPowerPercent(
-        boss_frame,
-        nil,
-        false,
-        CurveConstants.ScaleTo100
-    ) or 0
+    local per_power = power_percent
+        or UnitPowerPercent(boss_frame, nil, false, CurveConstants.ScaleTo100)
+        or 0
 
     health_bar.power_bar:SetMinMaxValues(0, 100)
     health_bar.power_bar:SetValue(per_power)
 
     local power_text_format = RPGBB.db:Get("power", "font", "show_percent")
-        and "%.0f%%"
+            and "%.0f%%"
         or "%.0f"
     health_bar.power_text:SetText(string.format(power_text_format, per_power))
 
@@ -863,18 +940,24 @@ function RPGBB:RenderPowerChanges(boss_frame, power_percent)
     local power_text_enabled = RPGBB.db:Get("power", "font", "enabled")
     local power_text_hide_above = RPGBB.db:Get("power", "font", "hide_above")
     local power_border_texture = RPGBB.db:Get("power", "border", "texture")
-    local power_border_enabled = type(power_border_texture) == "string" and power_border_texture ~= ""
-    local show_power_bar = power_bar_enabled and boss_frame_count <= power_bar_hide_above
+    local power_border_enabled = type(power_border_texture) == "string"
+        and power_border_texture ~= ""
+    local show_power_bar = power_bar_enabled
+        and boss_frame_count <= power_bar_hide_above
 
     health_bar.power_bar:SetShown(show_power_bar)
 
     if health_bar.power_border then
-        health_bar.power_border:SetShown(show_power_bar and power_border_enabled)
+        health_bar.power_border:SetShown(
+            show_power_bar and power_border_enabled
+        )
     end
 
     if health_bar.power_text then
         health_bar.power_text:SetShown(
-            show_power_bar and power_text_enabled and boss_frame_count <= power_text_hide_above
+            show_power_bar
+                and power_text_enabled
+                and boss_frame_count <= power_text_hide_above
         )
     end
 end
@@ -882,14 +965,10 @@ end
 function RPGBB:HaveBossFramesChanged(new_frames)
     local current = RPGBB.current_boss_frames
 
-    if #current ~= #new_frames then
-        return true
-    end
+    if #current ~= #new_frames then return true end
 
     for i, frame in ipairs(new_frames) do
-        if current[i] ~= frame then
-            return true
-        end
+        if current[i] ~= frame then return true end
     end
 
     return false
@@ -916,7 +995,7 @@ function RPGBB:UpdateFrames()
     local show_test_data = IsShowingTestData()
 
     local frame_height = RPGBB.db:Get("frame", "height")
-    local frame_width  = RPGBB.db:Get("frame", "width")
+    local frame_width = RPGBB.db:Get("frame", "width")
 
     local boss_frame_count = #RPGBB.current_boss_frames
     local is_vertical = GetVerticalLayoutEnabled()
@@ -932,69 +1011,85 @@ function RPGBB:UpdateFrames()
         if bf.text_frame then bf.text_frame:Hide() end
         if bf.power_bar then bf.power_bar:Hide() end
         if bf.power_border then bf.power_border:Hide() end
-        if bf.centerAccentGroup then RPGBB:HideAccentGroup(bf.centerAccentGroup) end
-        if bf.leftCenterAccentGroup then RPGBB:HideAccentGroup(bf.leftCenterAccentGroup) end
-        if bf.rightCenterAccentGroup then RPGBB:HideAccentGroup(bf.rightCenterAccentGroup) end
+        if bf.centerAccentGroup then
+            RPGBB:HideAccentGroup(bf.centerAccentGroup)
+        end
+        if bf.leftCenterAccentGroup then
+            RPGBB:HideAccentGroup(bf.leftCenterAccentGroup)
+        end
+        if bf.rightCenterAccentGroup then
+            RPGBB:HideAccentGroup(bf.rightCenterAccentGroup)
+        end
     end
 
     RPGBB.frame:SetShown(boss_frame_count > 0)
-    if boss_frame_count == 0 then
-        return
-    end
+    if boss_frame_count == 0 then return end
 
     local horizontal_bar_width = frame_width / boss_frame_count
     local vertical_y_offset = 0
 
     -- Get all db values before looping so we only get them once
-    local health_bar_texture_is_atlas = RPGBB.db:Get("health", "texture", "atlas")
-    local health_bar_texture          = RPGBB.db:Get("health", "texture", "texture")
-    local health_bar_atlas_texture    = RPGBB.db:Get("health", "texture", "atlas_texture")
-    local health_bar_desaturated      = RPGBB.db:Get("health", "texture", "desaturated")
-    local hb_r, hb_g, hb_b, hb_a      = RPGBB.db:GetColor("health", "texture", "color")
+    local health_bar_texture_is_atlas =
+        RPGBB.db:Get("health", "texture", "atlas")
+    local health_bar_texture = RPGBB.db:Get("health", "texture", "texture")
+    local health_bar_atlas_texture =
+        RPGBB.db:Get("health", "texture", "atlas_texture")
+    local health_bar_desaturated =
+        RPGBB.db:Get("health", "texture", "desaturated")
+    local hb_r, hb_g, hb_b, hb_a =
+        RPGBB.db:GetColor("health", "texture", "color")
 
     local health_font_offset_y = RPGBB.db:Get("health", "font", "offset", "y")
-    local health_text_enabled  = RPGBB.db:Get("health", "font", "enabled")
+    local health_text_enabled = RPGBB.db:Get("health", "font", "enabled")
 
-    local spark_atlas            = RPGBB.db:Get("health", "spark", "atlas")
+    local spark_atlas = RPGBB.db:Get("health", "spark", "atlas")
     local sp_r, sp_g, sp_b, sp_a = RPGBB.db:GetColor("health", "spark", "color")
-    local spark_blend_mode       = RPGBB.db:Get("health", "spark", "blend_mode")
-    local spark_width            = RPGBB.db:Get("health", "spark", "width")
-    local spark_height_multi     = RPGBB.db:Get("health", "spark", "height_multi")
+    local spark_blend_mode = RPGBB.db:Get("health", "spark", "blend_mode")
+    local spark_width = RPGBB.db:Get("health", "spark", "width")
+    local spark_height_multi = RPGBB.db:Get("health", "spark", "height_multi")
 
     local name_y_offset = RPGBB.db:Get("name", "offset", "y")
     local name_text_enabled = RPGBB.db:Get("name", "enabled")
 
-    local health_percent_offset_x = RPGBB.db:Get("health", "percent_font", "offset", "x")
-    local disable_per_above       = RPGBB.db:Get("health", "percent_font", "disable_above")
-    local health_percent_enabled  = RPGBB.db:Get("health", "percent_font", "enabled")
+    local health_percent_offset_x =
+        RPGBB.db:Get("health", "percent_font", "offset", "x")
+    local disable_per_above =
+        RPGBB.db:Get("health", "percent_font", "disable_above")
+    local health_percent_enabled =
+        RPGBB.db:Get("health", "percent_font", "enabled")
 
-    local power_bar_enabled       = RPGBB.db:Get("power", "enabled")
+    local power_bar_enabled = RPGBB.db:Get("power", "enabled")
     local power_bar_percent_width = RPGBB.db:Get("power", "percent_width")
-    local power_bar_height        = RPGBB.db:Get("power", "height")
-    local power_bar_offset_y      = RPGBB.db:Get("power", "offset_y")
-    local power_bar_texture       = RPGBB.db:Get("power", "texture")
-    local power_bar_hide_above    = RPGBB.db:Get("power", "hide_above")
-    local power_text_hide_above   = RPGBB.db:Get("power", "font", "hide_above")
-    local power_text_enabled      = RPGBB.db:Get("power", "font", "enabled")
-    local power_r, power_g, power_b, power_a = RPGBB.db:GetColor("power", "color")
+    local power_bar_height = RPGBB.db:Get("power", "height")
+    local power_bar_offset_y = RPGBB.db:Get("power", "offset_y")
+    local power_bar_texture = RPGBB.db:Get("power", "texture")
+    local power_bar_hide_above = RPGBB.db:Get("power", "hide_above")
+    local power_text_hide_above = RPGBB.db:Get("power", "font", "hide_above")
+    local power_text_enabled = RPGBB.db:Get("power", "font", "enabled")
+    local power_r, power_g, power_b, power_a =
+        RPGBB.db:GetColor("power", "color")
 
     local power_border_texture = RPGBB.db:Get("power", "border", "texture")
-    local power_border_enabled = type(power_border_texture) == "string" and power_border_texture ~= ""
-    local power_border_size    = RPGBB.db:Get("power", "border", "size")
-    local power_border_offset  = RPGBB.db:Get("power", "border", "offset")
+    local power_border_enabled = type(power_border_texture) == "string"
+        and power_border_texture ~= ""
+    local power_border_size = RPGBB.db:Get("power", "border", "size")
+    local power_border_offset = RPGBB.db:Get("power", "border", "offset")
     local power_border_r, power_border_g, power_border_b, power_border_a =
         RPGBB.db:GetColor("power", "border", "color")
 
-    local power_text_point          = RPGBB.db:Get("power", "font", "position", "point")
+    local power_text_point = RPGBB.db:Get("power", "font", "position", "point")
     local power_text_relative_point =
         RPGBB.db:Get("power", "font", "position", "relative_point")
-    local power_text_x              = RPGBB.db:Get("power", "font", "position", "x")
-    local power_text_y              = RPGBB.db:Get("power", "font", "position", "y")
+    local power_text_x = RPGBB.db:Get("power", "font", "position", "x")
+    local power_text_y = RPGBB.db:Get("power", "font", "position", "y")
 
     local center_accent = RPGBB.db:Get("accents", "center")
+    local center_accent_id = RPGBB.db:Get("accents", "center", "selected")
     local center_accent_color = GetAccentColor("center")
-    local center_accent_offset_x = RPGBB.db:Get("accents", "center", "offset", "x")
-    local center_accent_offset_y = RPGBB.db:Get("accents", "center", "offset", "y")
+    local center_accent_offset_x =
+        RPGBB.db:Get("accents", "center", "offset", "x")
+    local center_accent_offset_y =
+        RPGBB.db:Get("accents", "center", "offset", "y")
 
     for i, boss_frame in ipairs(RPGBB.current_boss_frames) do
         RPGBB:VPrint("RPGBB: " .. boss_frame .. " i: " .. i)
@@ -1003,7 +1098,9 @@ function RPGBB:UpdateFrames()
 
         local bar_scale = GetBossBarScale(i, is_vertical)
         local bar_width_scale = GetBossBarWidthScale(i, is_vertical)
-        local bar_width = is_vertical and (frame_width * bar_scale * bar_width_scale) or horizontal_bar_width
+        local bar_width = is_vertical
+                and (frame_width * bar_scale * bar_width_scale)
+            or horizontal_bar_width
         local bar_height = frame_height * bar_scale
         local x_left_offset = horizontal_bar_width * (i - 1)
         local row_container = GetBossRowContainer(
@@ -1019,66 +1116,121 @@ function RPGBB:UpdateFrames()
         -- Healthbar Frame
         if not RPGBB.health_bars[boss_frame].frame then
             RPGBB:VPrint(boss_frame .. " did not exist, creating.")
-            RPGBB.health_bars[boss_frame].frame = CreateFrame("StatusBar", "RPG".. boss_frame .."BarHealthBar", row_container)
+            RPGBB.health_bars[boss_frame].frame = CreateFrame(
+                "StatusBar",
+                "RPG" .. boss_frame .. "BarHealthBar",
+                row_container
+            )
         else
             RPGBB:VPrint(boss_frame .. " Already Existed.")
             RPGBB.health_bars[boss_frame].frame:SetParent(row_container)
         end
-        RPGBB.health_bars[boss_frame].frame:SetFrameLevel(row_container:GetFrameLevel() + HEALTH_BAR_LEVEL)
+        RPGBB.health_bars[boss_frame].frame:SetFrameLevel(
+            row_container:GetFrameLevel() + HEALTH_BAR_LEVEL
+        )
         -- Update each time for setting changes
         if health_bar_texture_is_atlas then
-            RPGBB.health_bars[boss_frame].frame:SetStatusBarTexture("Interface\\TargetingFrame\\UI-StatusBar")
-            RPGBB.health_bars[boss_frame].frame:GetStatusBarTexture():SetAtlas(health_bar_atlas_texture)
+            RPGBB.health_bars[boss_frame].frame:SetStatusBarTexture(
+                "Interface\\TargetingFrame\\UI-StatusBar"
+            )
+            RPGBB.health_bars[boss_frame].frame
+                :GetStatusBarTexture()
+                :SetAtlas(health_bar_atlas_texture)
         else
-            RPGBB.health_bars[boss_frame].frame:SetStatusBarTexture(health_bar_texture)
+            RPGBB.health_bars[boss_frame].frame:SetStatusBarTexture(
+                health_bar_texture
+            )
         end
-        RPGBB.health_bars[boss_frame].frame:GetStatusBarTexture():SetDesaturated(health_bar_desaturated)
-        RPGBB.health_bars[boss_frame].frame:SetStatusBarColor(hb_r, hb_g, hb_b, hb_a)
+        RPGBB.health_bars[boss_frame].frame
+            :GetStatusBarTexture()
+            :SetDesaturated(health_bar_desaturated)
+        RPGBB.health_bars[boss_frame].frame:SetStatusBarColor(
+            hb_r,
+            hb_g,
+            hb_b,
+            hb_a
+        )
         -- Update each time for frame count changes
         RPGBB.health_bars[boss_frame].frame:ClearAllPoints()
         if is_vertical then
             RPGBB.health_bars[boss_frame].frame:SetAllPoints(row_container)
         else
-            RPGBB.health_bars[boss_frame].frame:SetPoint("LEFT", row_container, "LEFT", x_left_offset, 0)
+            RPGBB.health_bars[boss_frame].frame:SetPoint(
+                "LEFT",
+                row_container,
+                "LEFT",
+                x_left_offset,
+                0
+            )
             RPGBB.health_bars[boss_frame].frame:SetSize(bar_width, bar_height)
         end
         RPGBB.health_bars[boss_frame].frame:Show()
 
         -- Healthbar Spark
         if not RPGBB.health_bars[boss_frame].spark_frame then
-            RPGBB.health_bars[boss_frame].spark_frame = CreateFrame("Frame", nil, row_container)
+            RPGBB.health_bars[boss_frame].spark_frame =
+                CreateFrame("Frame", nil, row_container)
         else
             RPGBB.health_bars[boss_frame].spark_frame:SetParent(row_container)
         end
-        RPGBB.health_bars[boss_frame].spark_frame:SetFrameLevel(row_container:GetFrameLevel() + SPARK_LEVEL)
+        RPGBB.health_bars[boss_frame].spark_frame:SetFrameLevel(
+            row_container:GetFrameLevel() + SPARK_LEVEL
+        )
         RPGBB.health_bars[boss_frame].spark_frame:ClearAllPoints()
-        RPGBB.health_bars[boss_frame].spark_frame:SetAllPoints(RPGBB.health_bars[boss_frame].frame)
+        RPGBB.health_bars[boss_frame].spark_frame:SetAllPoints(
+            RPGBB.health_bars[boss_frame].frame
+        )
         RPGBB.health_bars[boss_frame].spark_frame:Show()
 
         if not RPGBB.health_bars[boss_frame].spark then
-            RPGBB.health_bars[boss_frame].spark = RPGBB.health_bars[boss_frame].spark_frame:CreateTexture(nil, "OVERLAY")
-            RPGBB.health_bars[boss_frame].spark:SetPoint("CENTER", RPGBB.health_bars[boss_frame].frame:GetStatusBarTexture(), "RIGHT", 0, 0)
+            RPGBB.health_bars[boss_frame].spark =
+                RPGBB.health_bars[boss_frame].spark_frame:CreateTexture(
+                    nil,
+                    "OVERLAY"
+                )
+            RPGBB.health_bars[boss_frame].spark:SetPoint(
+                "CENTER",
+                RPGBB.health_bars[boss_frame].frame:GetStatusBarTexture(),
+                "RIGHT",
+                0,
+                0
+            )
         end
         -- Update each time for setting changes
         RPGBB.health_bars[boss_frame].spark:SetAtlas(spark_atlas)
-        RPGBB.health_bars[boss_frame].spark:SetVertexColor(sp_r, sp_g, sp_b, sp_a)
+        RPGBB.health_bars[boss_frame].spark:SetVertexColor(
+            sp_r,
+            sp_g,
+            sp_b,
+            sp_a
+        )
         RPGBB.health_bars[boss_frame].spark:SetBlendMode(spark_blend_mode)
-        RPGBB.health_bars[boss_frame].spark:SetSize(spark_width * bar_scale, bar_height * spark_height_multi)
+        RPGBB.health_bars[boss_frame].spark:SetSize(
+            spark_width * bar_scale,
+            bar_height * spark_height_multi
+        )
 
         -- Boss text renders above the frame border.
         if not RPGBB.health_bars[boss_frame].text_frame then
-            RPGBB.health_bars[boss_frame].text_frame = CreateFrame("Frame", nil, row_container)
+            RPGBB.health_bars[boss_frame].text_frame =
+                CreateFrame("Frame", nil, row_container)
         else
             RPGBB.health_bars[boss_frame].text_frame:SetParent(row_container)
         end
-        RPGBB.health_bars[boss_frame].text_frame:SetFrameLevel(row_container:GetFrameLevel() + TEXT_LEVEL)
+        RPGBB.health_bars[boss_frame].text_frame:SetFrameLevel(
+            row_container:GetFrameLevel() + TEXT_LEVEL
+        )
         RPGBB.health_bars[boss_frame].text_frame:ClearAllPoints()
         RPGBB.health_bars[boss_frame].text_frame:SetAllPoints(row_container)
         RPGBB.health_bars[boss_frame].text_frame:Show()
 
         -- Healthbar absolute value health text
         if not RPGBB.health_bars[boss_frame].health_text then
-            RPGBB.health_bars[boss_frame].health_text = RPGBB.health_bars[boss_frame].text_frame:CreateFontString(nil, "OVERLAY")
+            RPGBB.health_bars[boss_frame].health_text =
+                RPGBB.health_bars[boss_frame].text_frame:CreateFontString(
+                    nil,
+                    "OVERLAY"
+                )
         end
         -- Update each time for setting changes
         RPGBB.health_bars[boss_frame].health_text:ClearAllPoints()
@@ -1089,13 +1241,19 @@ function RPGBB:UpdateFrames()
             0,
             health_font_offset_y * bar_scale
         )
-        RPGBB.health_bars[boss_frame].health_text:SetFontObject(RPGBB.health_font)
+        RPGBB.health_bars[boss_frame].health_text:SetFontObject(
+            RPGBB.health_font
+        )
         RPGBB.health_bars[boss_frame].health_text:SetScale(bar_scale)
         RPGBB.health_bars[boss_frame].health_text:SetShown(health_text_enabled)
 
         -- Healthbar percentage text (right side of bar)
         if not RPGBB.health_bars[boss_frame].percent_text then
-            RPGBB.health_bars[boss_frame].percent_text = RPGBB.health_bars[boss_frame].text_frame:CreateFontString(nil, "OVERLAY")
+            RPGBB.health_bars[boss_frame].percent_text =
+                RPGBB.health_bars[boss_frame].text_frame:CreateFontString(
+                    nil,
+                    "OVERLAY"
+                )
         end
         RPGBB.health_bars[boss_frame].percent_text:ClearAllPoints()
         RPGBB.health_bars[boss_frame].percent_text:SetPoint(
@@ -1105,21 +1263,34 @@ function RPGBB:UpdateFrames()
             health_percent_offset_x * bar_scale,
             health_font_offset_y * bar_scale
         )
-        RPGBB.health_bars[boss_frame].percent_text:SetFontObject(RPGBB.health_percent_font)
+        RPGBB.health_bars[boss_frame].percent_text:SetFontObject(
+            RPGBB.health_percent_font
+        )
         RPGBB.health_bars[boss_frame].percent_text:SetScale(bar_scale)
 
         -- Healthbar name text (above frame)
         if not RPGBB.health_bars[boss_frame].name_text then
-            RPGBB.health_bars[boss_frame].name_text = RPGBB.health_bars[boss_frame].text_frame:CreateFontString(nil, "OVERLAY")
+            RPGBB.health_bars[boss_frame].name_text =
+                RPGBB.health_bars[boss_frame].text_frame:CreateFontString(
+                    nil,
+                    "OVERLAY"
+                )
             RPGBB.health_bars[boss_frame].name_text:SetWordWrap(false)
         end
         RPGBB.health_bars[boss_frame].name_text:ClearAllPoints()
-        RPGBB.health_bars[boss_frame].name_text:SetPoint("BOTTOM", RPGBB.health_bars[boss_frame].frame, "TOP", 0, name_y_offset * bar_scale)
+        RPGBB.health_bars[boss_frame].name_text:SetPoint(
+            "BOTTOM",
+            RPGBB.health_bars[boss_frame].frame,
+            "TOP",
+            0,
+            name_y_offset * bar_scale
+        )
         RPGBB.health_bars[boss_frame].name_text:SetFontObject(RPGBB.name_font)
         RPGBB.health_bars[boss_frame].name_text:SetScale(bar_scale)
         RPGBB.health_bars[boss_frame].name_text:SetWidth(bar_width / bar_scale)
         if show_test_data then
-            local preview_name = boss_frame == "target" and "Test Target" or "Test Boss " .. i
+            local preview_name = boss_frame == "target" and "Test Target"
+                or "Test Boss " .. i
             RPGBB.health_bars[boss_frame].name_text:SetText(preview_name)
         else
             local unit_name = UnitName(boss_frame)
@@ -1128,7 +1299,10 @@ function RPGBB:UpdateFrames()
         RPGBB.health_bars[boss_frame].name_text:SetShown(name_text_enabled)
 
         -- Hide percentage if more than 2 bosses exist
-        if not health_percent_enabled or boss_frame_count > disable_per_above then
+        if
+            not health_percent_enabled
+            or boss_frame_count > disable_per_above
+        then
             RPGBB.health_bars[boss_frame].percent_text:Hide()
         else
             RPGBB.health_bars[boss_frame].percent_text:Show()
@@ -1175,7 +1349,9 @@ function RPGBB:UpdateFrames()
         RPGBB.health_bars[boss_frame].has_power = has_power
 
         power_bar:SetFrameLevel(row_container:GetFrameLevel() + POWER_BAR_LEVEL)
-        power_border:SetFrameLevel(row_container:GetFrameLevel() + POWER_BORDER_LEVEL)
+        power_border:SetFrameLevel(
+            row_container:GetFrameLevel() + POWER_BORDER_LEVEL
+        )
 
         power_bar:ClearAllPoints()
         power_bar:SetPoint(
@@ -1185,7 +1361,10 @@ function RPGBB:UpdateFrames()
             0,
             power_bar_offset_y * bar_scale
         )
-        power_bar:SetSize(bar_width * (power_bar_percent_width / 100), power_bar_height * bar_scale)
+        power_bar:SetSize(
+            bar_width * (power_bar_percent_width / 100),
+            power_bar_height * bar_scale
+        )
         power_bar:SetStatusBarTexture(power_bar_texture)
         power_bar:SetStatusBarColor(power_r, power_g, power_b, power_a)
 
@@ -1234,9 +1413,17 @@ function RPGBB:UpdateFrames()
         )
         power_text:SetFontObject(RPGBB.power_font)
         power_text:SetScale(bar_scale)
-        power_text:SetShown(has_power and power_text_enabled and boss_frame_count <= power_text_hide_above)
+        power_text:SetShown(
+            has_power
+                and power_text_enabled
+                and boss_frame_count <= power_text_hide_above
+        )
 
-        if power_bar_enabled and has_power and boss_frame_count <= power_bar_hide_above then
+        if
+            power_bar_enabled
+            and has_power
+            and boss_frame_count <= power_bar_hide_above
+        then
             power_bar:Show()
             power_border:SetShown(power_border_enabled)
             RPGBB:RenderPowerChanges(boss_frame, show_test_data and 65 or nil)
@@ -1249,56 +1436,62 @@ function RPGBB:UpdateFrames()
         end
 
         if not is_vertical and i < boss_frame_count then
-            RPGBB.health_bars[boss_frame].centerAccentGroup = RPGBB:RenderAccentSelection(
-                center_accent.selected,
-                RPGBB.health_bars[boss_frame].centerAccentGroup,
-                {
-                    parent = RPGBB.health_bars[boss_frame].frame,
-                    anchor = RPGBB.health_bars[boss_frame].frame,
-                    side = "center",
-                    config = center_accent,
-                    offset_x = center_accent_offset_x,
-                    offset_y = center_accent_offset_y,
-                    frame_height = bar_height,
-                    frame_level = RPGBB.health_bars[boss_frame].frame:GetFrameLevel() + GRAPHICS_LEVEL,
-                    color = center_accent_color,
-                    width_multiplier = 0.7,
-                }
-            )
+            RPGBB.health_bars[boss_frame].centerAccentGroup =
+                RPGBB:RenderAccentSelection(
+                    center_accent_id,
+                    RPGBB.health_bars[boss_frame].centerAccentGroup,
+                    {
+                        parent = RPGBB.health_bars[boss_frame].frame,
+                        anchor = RPGBB.health_bars[boss_frame].frame,
+                        side = "center",
+                        config = center_accent,
+                        offset_x = center_accent_offset_x,
+                        offset_y = center_accent_offset_y,
+                        frame_height = bar_height,
+                        frame_level = RPGBB.health_bars[boss_frame].frame:GetFrameLevel()
+                            + GRAPHICS_LEVEL,
+                        color = center_accent_color,
+                        width_multiplier = 0.7,
+                    }
+                )
         elseif is_vertical and i > 1 then
-            RPGBB.health_bars[boss_frame].leftCenterAccentGroup = RPGBB:RenderAccentSelection(
-                center_accent.selected,
-                RPGBB.health_bars[boss_frame].leftCenterAccentGroup,
-                {
-                    parent = row_container,
-                    anchor = row_container,
-                    side = "left",
-                    config = center_accent,
-                    offset_x = -center_accent_offset_x,
-                    offset_y = center_accent_offset_y,
-                    frame_height = bar_height,
-                    frame_level = row_container:GetFrameLevel() + GRAPHICS_LEVEL,
-                    color = center_accent_color,
-                    width_multiplier = 0.7,
-                }
-            )
+            RPGBB.health_bars[boss_frame].leftCenterAccentGroup =
+                RPGBB:RenderAccentSelection(
+                    center_accent_id,
+                    RPGBB.health_bars[boss_frame].leftCenterAccentGroup,
+                    {
+                        parent = row_container,
+                        anchor = row_container,
+                        side = "left",
+                        config = center_accent,
+                        offset_x = -center_accent_offset_x,
+                        offset_y = center_accent_offset_y,
+                        frame_height = bar_height,
+                        frame_level = row_container:GetFrameLevel()
+                            + GRAPHICS_LEVEL,
+                        color = center_accent_color,
+                        width_multiplier = 0.7,
+                    }
+                )
 
-            RPGBB.health_bars[boss_frame].rightCenterAccentGroup = RPGBB:RenderAccentSelection(
-                center_accent.selected,
-                RPGBB.health_bars[boss_frame].rightCenterAccentGroup,
-                {
-                    parent = row_container,
-                    anchor = row_container,
-                    side = "right",
-                    config = center_accent,
-                    offset_x = center_accent_offset_x,
-                    offset_y = center_accent_offset_y,
-                    frame_height = bar_height,
-                    frame_level = row_container:GetFrameLevel() + GRAPHICS_LEVEL,
-                    color = center_accent_color,
-                    width_multiplier = 0.7,
-                }
-            )
+            RPGBB.health_bars[boss_frame].rightCenterAccentGroup =
+                RPGBB:RenderAccentSelection(
+                    center_accent_id,
+                    RPGBB.health_bars[boss_frame].rightCenterAccentGroup,
+                    {
+                        parent = row_container,
+                        anchor = row_container,
+                        side = "right",
+                        config = center_accent,
+                        offset_x = center_accent_offset_x,
+                        offset_y = center_accent_offset_y,
+                        frame_height = bar_height,
+                        frame_level = row_container:GetFrameLevel()
+                            + GRAPHICS_LEVEL,
+                        color = center_accent_color,
+                        width_multiplier = 0.7,
+                    }
+                )
         end
 
         if is_vertical then
@@ -1316,7 +1509,12 @@ function RPGBB:UpdateFrames()
             local test_percent = (test_health / test_max_health) * 100
             local test_power_percent = math.random(0, 100)
 
-            RPGBB:RenderHealthChanges(boss_frame, test_health, test_max_health, test_percent)
+            RPGBB:RenderHealthChanges(
+                boss_frame,
+                test_health,
+                test_max_health,
+                test_percent
+            )
             RPGBB:RenderPowerChanges(boss_frame, test_power_percent)
         end
     else
@@ -1328,7 +1526,7 @@ end
 --- Event Handling
 -------------------------------------------------------------------------------
 
-local function EventHandler(self, event, arg1)
+local function EventHandler(_self, event, arg1)
     if event == "ADDON_LOADED" then
         if arg1 == ADDON_NAME then
             RPGBB.InitializeDB()
@@ -1342,23 +1540,26 @@ local function EventHandler(self, event, arg1)
 
             RPGBB:Print("Loaded. Use " .. SLASH_RPGBOSSBAR1 .. " for commands.")
         end
-
     elseif event == "PLAYER_SOFT_ENEMY_CHANGED" then
-        if not UnitExists("target") then
-            RPGBB:UpdateFrames()
-        end
-    elseif event == "PLAYER_TARGET_CHANGED" or event == "PLAYER_ENTERING_WORLD"
-        or event == "UNIT_NAME_UPDATE" or event == "UNIT_FACTION" then
+        if not UnitExists("target") then RPGBB:UpdateFrames() end
+    elseif
+        event == "PLAYER_TARGET_CHANGED"
+        or event == "PLAYER_ENTERING_WORLD"
+        or event == "UNIT_NAME_UPDATE"
+        or event == "UNIT_FACTION"
+    then
         RPGBB:UpdateFrames()
     elseif event == "UNIT_HEALTH" or event == "UNIT_MAXHEALTH" then
         -- If we are currently tracking a boss frame
         if RPGBB:IsBossFramesToUpdate() then
             -- Update health if this boss is being tracked
-            if RPGBB.health_bars[arg1] then
-                RPGBB:UpdateHealth()
-            end
+            if RPGBB.health_bars[arg1] then RPGBB:UpdateHealth() end
         end
-    elseif event == "UNIT_POWER_UPDATE" or event == "UNIT_MAXPOWER" or event == "UNIT_DISPLAYPOWER" then
+    elseif
+        event == "UNIT_POWER_UPDATE"
+        or event == "UNIT_MAXPOWER"
+        or event == "UNIT_DISPLAYPOWER"
+    then
         if RPGBB:IsBossFramesToUpdate() and not IsShowingTestData() then
             for _, boss_frame in ipairs(RPGBB.current_boss_frames) do
                 if boss_frame == arg1 then
@@ -1373,7 +1574,9 @@ local function EventHandler(self, event, arg1)
         else
             RPGBB.frame:Hide()
         end
-    elseif event == "INSTANCE_ENCOUNTER_ENGAGE_UNIT" or event == "UNIT_FLAGS" then
+    elseif
+        event == "INSTANCE_ENCOUNTER_ENGAGE_UNIT" or event == "UNIT_FLAGS"
+    then
         if RPGBB:IsBossFramesToUpdate() then
             RPGBB:UpdateHealth()
             RPGBB:UpdatePower()

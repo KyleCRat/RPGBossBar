@@ -1,4 +1,4 @@
-local ADDON_NAME, RPGBB = ...
+local _, RPGBB = ...
 
 RPGBB:RegisterDefaultSkin({
     id = "venthyr",
@@ -98,7 +98,12 @@ RPGBB:RegisterDefaultSkin({
             spark = {
                 atlas = "GarrMission_EncounterBar-Spark",
                 blend_mode = "ADD",
-                color = { r = 0.70588235294118, g = 0.88235294117647, b = 1, a = 1 },
+                color = {
+                    r = 0.70588235294118,
+                    g = 0.88235294117647,
+                    b = 1,
+                    a = 1,
+                },
                 height_multi = 2.3,
                 width = 10,
             },

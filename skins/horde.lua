@@ -1,13 +1,13 @@
-local ADDON_NAME, RPGBB = ...
+local _, RPGBB = ...
 
 RPGBB:RegisterDefaultSkin({
     id = "horde",
     name = "Horde",
     overrides = {
         frame = {
-            background_color = { r = 0, g = 0, b = 0, a = 0.8, },
+            background_color = { r = 0, g = 0, b = 0, a = 0.8 },
             border = {
-                color = { r = 1, g = 1, b = 1, a = 1, },
+                color = { r = 1, g = 1, b = 1, a = 1 },
                 offset = 9,
                 size = 13,
                 texture = "nineslice:horde",
@@ -15,7 +15,7 @@ RPGBB:RegisterDefaultSkin({
         },
         accents = {
             center = {
-                color = { r = 1, g = 1, b = 1, a = 1, },
+                color = { r = 1, g = 1, b = 1, a = 1 },
                 custom_atlas = "Quest-Horde-WaxSeal",
                 desaturated = false,
                 height_scale = 1,
@@ -31,7 +31,7 @@ RPGBB:RegisterDefaultSkin({
                 width_scale = 1,
             },
             left = {
-                color = { r = 1, g = 1, b = 1, a = 1, },
+                color = { r = 1, g = 1, b = 1, a = 1 },
                 custom_atlas = "charcreatetest-logo-horde",
                 desaturated = false,
                 height_scale = 1,
@@ -47,7 +47,7 @@ RPGBB:RegisterDefaultSkin({
                 width_scale = 1,
             },
             right = {
-                color = { r = 1, g = 1, b = 1, a = 1, },
+                color = { r = 1, g = 1, b = 1, a = 1 },
                 custom_atlas = "charcreatetest-logo-horde",
                 desaturated = false,
                 height_scale = 1,
@@ -66,7 +66,7 @@ RPGBB:RegisterDefaultSkin({
         name = {
             enabled = true,
             font = {
-                color = { r = 1, g = 1, b = 1, a = 1, },
+                color = { r = 1, g = 1, b = 1, a = 1 },
                 font = "Interface\\AddOns\\RPGBossBar\\media\\fonts\\Metamorphous-Regular.ttf",
                 outline = "THICKOUTLINE",
                 size = 30,
@@ -77,7 +77,7 @@ RPGBB:RegisterDefaultSkin({
         },
         health = {
             font = {
-                color = { r = 1, g = 1, b = 1, a = 1, },
+                color = { r = 1, g = 1, b = 1, a = 1 },
                 enabled = true,
                 font = "Interface\\AddOns\\RPGBossBar\\media\\fonts\\Metamorphous-Regular.ttf",
                 outline = "OUTLINESLUG",
@@ -115,12 +115,12 @@ RPGBB:RegisterDefaultSkin({
             offset_y = -7,
             texture = "Interface\\Buttons\\WHITE8X8",
             border = {
-                color = { r = 1, g = 1, b = 1, a = 1, },
+                color = { r = 1, g = 1, b = 1, a = 1 },
                 offset = 3,
                 size = 10,
                 texture = "Interface\\AddOns\\RPGBossBar\\media\\art\\dragonriding_sgvigor_border_dark.tga",
             },
-            color = { r = 1, g = 1, b = 0, a = 1, },
+            color = { r = 1, g = 1, b = 0, a = 1 },
             font = {
                 enabled = false,
             },

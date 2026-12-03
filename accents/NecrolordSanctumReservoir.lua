@@ -1,4 +1,4 @@
-local ADDON_NAME, RPGBB = ...
+local _, RPGBB = ...
 
 local function Frame(state, context)
     local boss_bar_height = context.frame_height
@@ -19,14 +19,18 @@ local function Frame(state, context)
 
     if side == "left" then
         relative_point = "LEFT"
-    elseif side == "right" then
-        relative_point = "RIGHT"
-    elseif side == "center" then
+    elseif side == "right" or side == "center" then
         relative_point = "RIGHT"
     end
 
     state.empty:ClearAllPoints()
-    state.empty:SetPoint(point, context.anchor, relative_point, offset_x, offset_y)
+    state.empty:SetPoint(
+        point,
+        context.anchor,
+        relative_point,
+        offset_x,
+        offset_y
+    )
     state.empty:SetSize(reservoir_size, reservoir_size)
     state.empty:SetVertexColor(1, 1, 1, 1)
 

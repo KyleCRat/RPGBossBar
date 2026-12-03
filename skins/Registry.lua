@@ -1,4 +1,4 @@
-local ADDON_NAME, RPGBB = ...
+local _, RPGBB = ...
 
 RPGBB.default_skins = RPGBB.default_skins or {}
 RPGBB.default_skin_order = RPGBB.default_skin_order or {}
@@ -82,7 +82,11 @@ local function ValidateColor(path, value, errors)
 
     for key in pairs(value) do
         if not color_channels[key] then
-            AddValidationError(errors, PathWithKey(path, key), "is not a valid color channel")
+            AddValidationError(
+                errors,
+                PathWithKey(path, key),
+                "is not a valid color channel"
+            )
         end
     end
 
@@ -102,9 +106,7 @@ local function ValidateAccentSelection(path, value, errors)
     local path_string = PathToString(path)
     local slot = accent_selection_paths[path_string]
 
-    if not slot then
-        return
-    end
+    if not slot then return end
 
     local option = RPGBB:GetAccentOption(value)
 
@@ -115,7 +117,11 @@ local function ValidateAccentSelection(path, value, errors)
     end
 
     if not RPGBB:AccentOptionSupportsSlot(option, slot) then
-        AddValidationError(errors, path, "references an accent that does not support this slot")
+        AddValidationError(
+            errors,
+            path,
+            "references an accent that does not support this slot"
+        )
     end
 end
 
@@ -137,9 +143,7 @@ local function ValidateScalar(path, default_value, value, errors)
     local path_string = PathToString(path)
 
     if string_or_false_paths[path_string] then
-        if value == false or type(value) == "string" then
-            return
-        end
+        if value == false or type(value) == "string" then return end
 
         AddValidationError(errors, path, "must be a string or false")
 
@@ -152,9 +156,7 @@ local function ValidateScalar(path, default_value, value, errors)
         return
     end
 
-    if type(value) == "string" then
-        ValidateStringValue(path, value, errors)
-    end
+    if type(value) == "string" then ValidateStringValue(path, value, errors) end
 end
 
 local function ValidateTable(path, default_value, value, errors)
@@ -186,26 +188,38 @@ local function ValidateTable(path, default_value, value, errors)
 end
 
 local function ValidateMergedSkinProfile(profile, errors)
-    if profile.health.texture.atlas and type(profile.health.texture.atlas_texture) ~= "string" then
-        AddValidationError(errors, { "health", "texture", "atlas_texture" }, "must be a string when atlas textures are enabled")
+    if
+        profile.health.texture.atlas
+        and type(profile.health.texture.atlas_texture) ~= "string"
+    then
+        AddValidationError(
+            errors,
+            { "health", "texture", "atlas_texture" },
+            "must be a string when atlas textures are enabled"
+        )
     end
 
-    if not profile.health.texture.atlas and type(profile.health.texture.texture) ~= "string" then
-        AddValidationError(errors, { "health", "texture", "texture" }, "must be a string when atlas textures are disabled")
+    if
+        not profile.health.texture.atlas
+        and type(profile.health.texture.texture) ~= "string"
+    then
+        AddValidationError(
+            errors,
+            { "health", "texture", "texture" },
+            "must be a string when atlas textures are disabled"
+        )
     end
 end
 
 local function ValidateDefaultSkin(skin)
     local errors = {}
 
-    if type(skin) ~= "table" then
-        return false, { "skin must be a table" }
-    end
+    if type(skin) ~= "table" then return false, { "skin must be a table" } end
 
     if type(skin.id) ~= "string" or skin.id == "" then
         errors[#errors + 1] = "id must be a non-empty string"
     elseif RPGBB.default_skins[skin.id] then
-        errors[#errors + 1] = "id \"" .. skin.id .. "\" is already registered"
+        errors[#errors + 1] = 'id "' .. skin.id .. '" is already registered'
     end
 
     if type(skin.name) ~= "string" or skin.name == "" then
@@ -230,11 +244,12 @@ end
 local function ReportInvalidSkin(skin, errors)
     local id = "<invalid>"
 
-    if type(skin) == "table" and skin.id then
-        id = tostring(skin.id)
-    end
+    if type(skin) == "table" and skin.id then id = tostring(skin.id) end
 
-    local message = "RPGBossBar skipped profile skin \"" .. id .. "\": " .. table.concat(errors, "; ")
+    local message = 'RPGBossBar skipped profile skin "'
+        .. id
+        .. '": '
+        .. table.concat(errors, "; ")
 
     if DEFAULT_CHAT_FRAME then
         DEFAULT_CHAT_FRAME:AddMessage(message)
@@ -267,9 +282,7 @@ function RPGBB:GetDefaultSkinList()
 
     for _, id in ipairs(RPGBB.default_skin_order) do
         local skin = RPGBB.default_skins[id]
-        if skin then
-            skins[#skins + 1] = skin
-        end
+        if skin then skins[#skins + 1] = skin end
     end
 
     return skins
@@ -277,9 +290,7 @@ end
 
 function RPGBB:GetFirstDefaultSkinID()
     for _, id in ipairs(RPGBB.default_skin_order) do
-        if RPGBB.default_skins[id] then
-            return id
-        end
+        if RPGBB.default_skins[id] then return id end
     end
 end
 
@@ -304,9 +315,7 @@ end
 function RPGBB:GetProfileDefaultSkinID(profileName)
     local skinID = GetProfileSkinMetadata(profileName)
 
-    if skinID and RPGBB:GetDefaultSkin(skinID) then
-        return skinID
-    end
+    if skinID and RPGBB:GetDefaultSkin(skinID) then return skinID end
 
     return RPGBB:GetDefaultProfileSkinID()
 end
@@ -319,9 +328,7 @@ function RPGBB:BuildProfileFromDefaultSkin(skinID)
     local profile = CopyTable(RPGBB.db_defaults)
     local skin = RPGBB:GetDefaultSkin(skinID or RPGBB:GetDefaultProfileSkinID())
 
-    if skin then
-        DeepMerge(profile, skin.overrides)
-    end
+    if skin then DeepMerge(profile, skin.overrides) end
 
     return profile
 end
@@ -330,34 +337,28 @@ function RPGBB:ApplyDefaultSkinToProfile(profileName, skinID)
     local profile = RPGBossBarProfiles.profiles[profileName]
     local skin = RPGBB:GetDefaultSkin(skinID)
 
-    if not profile or not skin then
-        return false
-    end
+    if not profile or not skin then return false end
 
     DeepMerge(profile, skin.overrides)
 
     RPGBossBarProfiles.profileMeta = RPGBossBarProfiles.profileMeta or {}
-    RPGBossBarProfiles.profileMeta[profileName] = RPGBossBarProfiles.profileMeta[profileName] or {}
+    RPGBossBarProfiles.profileMeta[profileName] = RPGBossBarProfiles.profileMeta[profileName]
+        or {}
     RPGBossBarProfiles.profileMeta[profileName].defaultSkin = skinID
 
     return true
 end
 
 function RPGBB:CreateProfileFromDefaultSkin(skinID, profileName)
-    if not profileName or profileName == "" then
-        return false
-    end
+    if not profileName or profileName == "" then return false end
 
-    if RPGBossBarProfiles.profiles[profileName] then
-        return false
-    end
+    if RPGBossBarProfiles.profiles[profileName] then return false end
 
     local skin = RPGBB:GetDefaultSkin(skinID)
-    if not skin then
-        return false
-    end
+    if not skin then return false end
 
-    RPGBossBarProfiles.profiles[profileName] = RPGBB:BuildProfileFromDefaultSkin(skinID)
+    RPGBossBarProfiles.profiles[profileName] =
+        RPGBB:BuildProfileFromDefaultSkin(skinID)
 
     RPGBossBarProfiles.profileMeta = RPGBossBarProfiles.profileMeta or {}
     RPGBossBarProfiles.profileMeta[profileName] = {
@@ -369,18 +370,12 @@ end
 
 function RPGBB:ResetProfileToDefaults(profileName)
     local profile = RPGBossBarProfiles.profiles[profileName]
-    if not profile then
-        return false
-    end
+    if not profile then return false end
 
     local skinID = RPGBB:GetProfileDefaultSkinID(profileName)
     local resetProfile = RPGBB:BuildProfileFromDefaultSkin(skinID)
 
     ReplaceTable(profile, resetProfile)
-
-    if profileName == RPGBB.GetActiveProfileKey() then
-        RPGBB.db:SetData(profile)
-    end
 
     return true
 end
@@ -389,19 +384,14 @@ function RPGBB:ResetProfileToDefaultSkin(profileName, skinID)
     local profile = RPGBossBarProfiles.profiles[profileName]
     local skin = RPGBB:GetDefaultSkin(skinID)
 
-    if not profile or not skin then
-        return false
-    end
+    if not profile or not skin then return false end
 
     ReplaceTable(profile, RPGBB:BuildProfileFromDefaultSkin(skinID))
 
     RPGBossBarProfiles.profileMeta = RPGBossBarProfiles.profileMeta or {}
-    RPGBossBarProfiles.profileMeta[profileName] = RPGBossBarProfiles.profileMeta[profileName] or {}
+    RPGBossBarProfiles.profileMeta[profileName] = RPGBossBarProfiles.profileMeta[profileName]
+        or {}
     RPGBossBarProfiles.profileMeta[profileName].defaultSkin = skinID
-
-    if profileName == RPGBB.GetActiveProfileKey() then
-        RPGBB.db:SetData(profile)
-    end
 
     return true
 end

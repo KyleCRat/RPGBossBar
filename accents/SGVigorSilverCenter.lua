@@ -1,4 +1,4 @@
-local ADDON_NAME, RPGBB = ...
+local _, RPGBB = ...
 
 local function Frame(state, context)
     local boss_bar_height = context.frame_height
@@ -15,13 +15,21 @@ local function Frame(state, context)
     -- frame: the metal foreground frame, source ratio 44.5w x 62.5h
     -- fill: the tintable inner fill, 50/62.5 as tall as the frame, source ratio 36w x 50h
     local vigor_frame_height = boss_bar_height * 1.8
-    local vigor_frame_width = vigor_frame_height * (44.5 / 62.5) * width_multiplier
+    local vigor_frame_width = vigor_frame_height
+        * (44.5 / 62.5)
+        * width_multiplier
 
     local tint_fill_height = vigor_frame_height * (50 / 62.5)
     local tint_fill_width = tint_fill_height * (36 / 50) * width_multiplier
 
     state.foreground:ClearAllPoints()
-    state.foreground:SetPoint("CENTER", context.anchor, frame_anchor_point, offset_x, offset_y)
+    state.foreground:SetPoint(
+        "CENTER",
+        context.anchor,
+        frame_anchor_point,
+        offset_x,
+        offset_y
+    )
     state.foreground:SetSize(vigor_frame_width, vigor_frame_height)
 
     state.background:ClearAllPoints()

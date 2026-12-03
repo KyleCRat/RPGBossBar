@@ -1,19 +1,15 @@
-local ADDON_NAME, RPGBB = ...
+local _, RPGBB = ...
 
-local LEM = LibStub('LibEditMode-RPGBossBar-1.0')
+local LEM = LibStub("LibEditMode-RPGBossBar-1.0")
 
 local selectedDefaultSkinID
 local selectedDefaultSkinProfile
 
 local function SyncSelectedDefaultSkin()
-    if not RPGBossBarProfiles then
-        return
-    end
+    if not RPGBossBarProfiles then return end
 
     local activeProfile = RPGBB.GetActiveProfileKey()
-    if selectedDefaultSkinProfile == activeProfile then
-        return
-    end
+    if selectedDefaultSkinProfile == activeProfile then return end
 
     selectedDefaultSkinProfile = activeProfile
     selectedDefaultSkinID = RPGBB:GetActiveProfileDefaultSkinID()
@@ -22,7 +18,9 @@ end
 local function GetSelectedDefaultSkinID()
     SyncSelectedDefaultSkin()
 
-    if selectedDefaultSkinID and RPGBB:GetDefaultSkin(selectedDefaultSkinID) then
+    if
+        selectedDefaultSkinID and RPGBB:GetDefaultSkin(selectedDefaultSkinID)
+    then
         return selectedDefaultSkinID
     end
 
@@ -39,9 +37,7 @@ local function RefreshProfileUI(refreshProfileSettings)
         RPGBB.activeProfileSetting:SetValue(RPGBB.GetActiveProfileKey())
     end
 
-    if refreshProfileSettings then
-        RPGBB.RefreshProfileSettings()
-    end
+    if refreshProfileSettings then RPGBB.RefreshProfileSettings() end
 end
 
 local function ApplyDefaultSkinToCurrentProfile(skinID, refreshProfileSettings)
@@ -54,11 +50,16 @@ local function ApplyDefaultSkinToCurrentProfile(skinID, refreshProfileSettings)
         return
     end
 
-    RPGBB:Print("Applied profile skin \"" .. skin.name .. "\" to profile: " .. activeKey)
+    RPGBB:Print(
+        'Applied profile skin "' .. skin.name .. '" to profile: ' .. activeKey
+    )
     RefreshProfileUI(refreshProfileSettings)
 end
 
-local function ResetAndApplyDefaultSkinToCurrentProfile(skinID, refreshProfileSettings)
+local function ResetAndApplyDefaultSkinToCurrentProfile(
+    skinID,
+    refreshProfileSettings
+)
     local activeKey = RPGBB.GetActiveProfileKey()
     local skin = RPGBB:GetDefaultSkin(skinID)
 
@@ -68,7 +69,12 @@ local function ResetAndApplyDefaultSkinToCurrentProfile(skinID, refreshProfileSe
         return
     end
 
-    RPGBB:Print("Reset profile and applied profile skin \"" .. skin.name .. "\": " .. activeKey)
+    RPGBB:Print(
+        'Reset profile and applied profile skin "'
+            .. skin.name
+            .. '": '
+            .. activeKey
+    )
     RefreshProfileUI(refreshProfileSettings)
 end
 
@@ -81,13 +87,20 @@ local function CreateProfileFromSkin(skinID, profileName)
     end
 
     if not RPGBB:CreateProfileFromDefaultSkin(skinID, profileName) then
-        RPGBB:Print("Could not create profile. Name may already exist or be empty.")
+        RPGBB:Print(
+            "Could not create profile. Name may already exist or be empty."
+        )
 
         return
     end
 
     RPGBB.SetActiveProfile(profileName)
-    RPGBB:Print("Created profile \"" .. profileName .. "\" from profile skin: " .. skin.name)
+    RPGBB:Print(
+        'Created profile "'
+            .. profileName
+            .. '" from profile skin: '
+            .. skin.name
+    )
     RefreshProfileUI(true)
 end
 
@@ -101,7 +114,12 @@ local function CreateProfileFromSelectedSkin()
     end
 
     if RPGBossBarProfiles.profiles[skin.name] then
-        StaticPopup_Show("RPGBB_CREATE_PROFILE_FROM_SKIN", skin.name, nil, skinID)
+        StaticPopup_Show(
+            "RPGBB_CREATE_PROFILE_FROM_SKIN",
+            skin.name,
+            nil,
+            skinID
+        )
 
         return
     end
@@ -125,7 +143,9 @@ StaticPopupDialogs["RPGBB_CREATE_PROFILE"] = {
             RPGBB:Print("Created profile: " .. name)
             RPGBB.RefreshProfileSettings()
         else
-            RPGBB:Print("Could not create profile. Name may already exist or be empty.")
+            RPGBB:Print(
+                "Could not create profile. Name may already exist or be empty."
+            )
         end
     end,
     EditBoxOnEnterPressed = function(self)
@@ -147,10 +167,10 @@ StaticPopupDialogs["RPGBB_CREATE_PROFILE"] = {
 }
 
 StaticPopupDialogs["RPGBB_DELETE_PROFILE"] = {
-    text = "Delete profile \"%s\"?\n\nThis cannot be undone.",
+    text = 'Delete profile "%s"?\n\nThis cannot be undone.',
     button1 = "Delete",
     button2 = "Cancel",
-    OnAccept = function(self, profileName)
+    OnAccept = function(_self, profileName)
         if RPGBB.DeleteProfile(profileName) then
             RPGBB:Print("Deleted profile: " .. profileName)
             RPGBB.RefreshProfileSettings()
@@ -166,7 +186,7 @@ StaticPopupDialogs["RPGBB_DELETE_PROFILE"] = {
 }
 
 StaticPopupDialogs["RPGBB_RENAME_PROFILE"] = {
-    text = "Enter a new name for profile \"%s\":",
+    text = 'Enter a new name for profile "%s":',
     button1 = "Rename",
     button2 = "Cancel",
     hasEditBox = true,
@@ -174,13 +194,17 @@ StaticPopupDialogs["RPGBB_RENAME_PROFILE"] = {
     OnAccept = function(self, oldName)
         local newName = self.EditBox:GetText():trim()
         if RPGBB.RenameProfile(oldName, newName) then
-            RPGBB:Print("Renamed profile \"" .. oldName .. "\" to \"" .. newName .. "\"")
+            RPGBB:Print(
+                'Renamed profile "' .. oldName .. '" to "' .. newName .. '"'
+            )
             RPGBB.RefreshProfileSettings()
             if RPGBB.activeProfileSetting then
                 RPGBB.activeProfileSetting:SetValue(RPGBB.GetActiveProfileKey())
             end
         else
-            RPGBB:Print("Could not rename profile. New name may already exist or be empty.")
+            RPGBB:Print(
+                "Could not rename profile. New name may already exist or be empty."
+            )
         end
     end,
     EditBoxOnEnterPressed = function(self)
@@ -188,7 +212,9 @@ StaticPopupDialogs["RPGBB_RENAME_PROFILE"] = {
         local oldName = parent.data
         local newName = parent.EditBox:GetText():trim()
         if RPGBB.RenameProfile(oldName, newName) then
-            RPGBB:Print("Renamed profile \"" .. oldName .. "\" to \"" .. newName .. "\"")
+            RPGBB:Print(
+                'Renamed profile "' .. oldName .. '" to "' .. newName .. '"'
+            )
             RPGBB.RefreshProfileSettings()
             if RPGBB.activeProfileSetting then
                 RPGBB.activeProfileSetting:SetValue(RPGBB.GetActiveProfileKey())
@@ -206,10 +232,10 @@ StaticPopupDialogs["RPGBB_RENAME_PROFILE"] = {
 }
 
 StaticPopupDialogs["RPGBB_COPY_PROFILE"] = {
-    text = "Copy all settings from \"%s\" into the active profile?\n\nThis will overwrite your current settings.",
+    text = 'Copy all settings from "%s" into the active profile?\n\nThis will overwrite your current settings.',
     button1 = "Copy",
     button2 = "Cancel",
-    OnAccept = function(self, sourceName)
+    OnAccept = function(_self, sourceName)
         if RPGBB.CopyProfile(sourceName) then
             RPGBB:Print("Copied settings from: " .. sourceName)
             RPGBB:InitOrUpdateFrame()
@@ -224,11 +250,11 @@ StaticPopupDialogs["RPGBB_COPY_PROFILE"] = {
 }
 
 StaticPopupDialogs["RPGBB_APPLY_DEFAULT_SKIN"] = {
-    text = "Apply profile skin \"%s\" to active profile \"%s\"?\n\nApply overlays only the skin settings and keeps unrelated profile settings such as frame position.\n\nReset and Apply resets the profile to defaults first, then applies the selected skin.",
+    text = 'Apply profile skin "%s" to active profile "%s"?\n\nApply overlays only the skin settings and keeps unrelated profile settings such as frame position.\n\nReset and Apply resets the profile to defaults first, then applies the selected skin.',
     button1 = "Apply",
     button2 = "Reset and Apply",
     button3 = "Cancel",
-    OnAccept = function(self, data)
+    OnAccept = function(_self, data)
         local skinID = data
         local refreshProfileSettings = false
 
@@ -239,10 +265,8 @@ StaticPopupDialogs["RPGBB_APPLY_DEFAULT_SKIN"] = {
 
         ApplyDefaultSkinToCurrentProfile(skinID, refreshProfileSettings)
     end,
-    OnCancel = function(self, data, reason)
-        if reason ~= "clicked" then
-            return
-        end
+    OnCancel = function(_self, data, reason)
+        if reason ~= "clicked" then return end
 
         local skinID = data
         local refreshProfileSettings = false
@@ -254,8 +278,7 @@ StaticPopupDialogs["RPGBB_APPLY_DEFAULT_SKIN"] = {
 
         ResetAndApplyDefaultSkinToCurrentProfile(skinID, refreshProfileSettings)
     end,
-    OnAlt = function()
-    end,
+    OnAlt = function() end,
     timeout = 0,
     whileDead = true,
     hideOnEscape = true,
@@ -264,7 +287,7 @@ StaticPopupDialogs["RPGBB_APPLY_DEFAULT_SKIN"] = {
 }
 
 StaticPopupDialogs["RPGBB_CREATE_PROFILE_FROM_SKIN"] = {
-    text = "A profile named \"%s\" already exists.\n\nCreating another profile from this skin may duplicate the same skin. Enter a new profile name:",
+    text = 'A profile named "%s" already exists.\n\nCreating another profile from this skin may duplicate the same skin. Enter a new profile name:',
     button1 = "Create",
     button2 = "Cancel",
     hasEditBox = true,
@@ -295,21 +318,13 @@ StaticPopupDialogs["RPGBB_CREATE_PROFILE_FROM_SKIN"] = {
 local function serializeValue(value, indent)
     local t = type(value)
 
-    if t == "string" then
-        return string.format("%q", value)
-    end
+    if t == "string" then return string.format("%q", value) end
 
-    if t == "number" then
-        return tostring(value)
-    end
+    if t == "number" then return tostring(value) end
 
-    if t == "boolean" then
-        return value and "true" or "false"
-    end
+    if t == "boolean" then return value and "true" or "false" end
 
-    if t ~= "table" then
-        return "nil"
-    end
+    if t ~= "table" then return "nil" end
 
     local parts = {}
     local innerIndent = indent .. "    "
@@ -331,14 +346,19 @@ local function serializeValue(value, indent)
             keyStr = "[" .. string.format("%q", tostring(k)) .. "]"
         end
 
-        parts[#parts + 1] = innerIndent .. keyStr .. " = " .. serializeValue(value[k], innerIndent) .. ","
+        parts[#parts + 1] = innerIndent
+            .. keyStr
+            .. " = "
+            .. serializeValue(value[k], innerIndent)
+            .. ","
     end
 
     return "{\n" .. table.concat(parts, "\n") .. "\n" .. indent .. "}"
 end
 
 local function createTextFrame(name, buttonText, onButtonClick)
-    local frame = CreateFrame("Frame", name, UIParent, "DefaultPanelFlatTemplate")
+    local frame =
+        CreateFrame("Frame", name, UIParent, "DefaultPanelFlatTemplate")
     frame:SetSize(500, 400)
     frame:SetPoint("CENTER")
     frame:SetFrameStrata("DIALOG")
@@ -350,39 +370,50 @@ local function createTextFrame(name, buttonText, onButtonClick)
     frame:SetScript("OnDragStart", frame.StartMoving)
     frame:SetScript("OnDragStop", frame.StopMovingOrSizing)
     frame:SetScript("OnKeyDown", function(self, key)
-        if key == "ESCAPE" then
-            self:Hide()
-        end
+        if key == "ESCAPE" then self:Hide() end
     end)
 
     frame.Title = frame:GetTitleText()
 
-    local close = CreateFrame("Button", nil, frame, "UIPanelCloseButtonDefaultAnchors")
+    local close =
+        CreateFrame("Button", nil, frame, "UIPanelCloseButtonDefaultAnchors")
     close:SetFrameLevel(frame.TitleContainer:GetFrameLevel() + 1)
     frame.CloseButton = close
 
     local bottomOffset = 10
     if buttonText then
-        local button = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
+        local button =
+            CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
         button:SetSize(120, 22)
         button:SetPoint("BOTTOM", frame.Bg, "BOTTOM", 0, 10)
         button:SetText(buttonText)
-        button:SetScript("OnClick", function() onButtonClick(frame) end)
+        button:SetScript("OnClick", function()
+            onButtonClick(frame)
+        end)
         frame.ActionButton = button
         bottomOffset = 42
     end
 
-    local scrollFrame = CreateFrame("ScrollFrame", nil, frame, "UIPanelScrollFrameTemplate")
+    local scrollFrame =
+        CreateFrame("ScrollFrame", nil, frame, "UIPanelScrollFrameTemplate")
     scrollFrame:SetPoint("TOPLEFT", frame.Bg, "TOPLEFT", 10, -10)
-    scrollFrame:SetPoint("BOTTOMRIGHT", frame.Bg, "BOTTOMRIGHT", -28, bottomOffset)
+    scrollFrame:SetPoint(
+        "BOTTOMRIGHT",
+        frame.Bg,
+        "BOTTOMRIGHT",
+        -28,
+        bottomOffset
+    )
 
     local editBox = CreateFrame("EditBox", nil, scrollFrame)
     editBox:SetMultiLine(true)
     editBox:SetAutoFocus(false)
     editBox:SetFontObject(GameFontHighlightSmall)
-    editBox:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
+    editBox:SetScript("OnEscapePressed", function(self)
+        self:ClearFocus()
+    end)
     scrollFrame:SetScrollChild(editBox)
-    scrollFrame:SetScript("OnSizeChanged", function(self, width)
+    scrollFrame:SetScript("OnSizeChanged", function(_self, width)
         editBox:SetWidth(math.max(1, width - 4))
     end)
 
@@ -410,20 +441,14 @@ end
 -------------------------------------------------------------------------------
 
 local function deserialize(str)
-    if type(str) ~= "string" or str:trim() == "" then
-        return nil
-    end
+    if type(str) ~= "string" or str:trim() == "" then return nil end
 
     local func = loadstring("return " .. str)
-    if not func then
-        return nil
-    end
+    if not func then return nil end
 
     setfenv(func, {})
     local ok, result = pcall(func)
-    if not ok or type(result) ~= "table" then
-        return nil
-    end
+    if not ok or type(result) ~= "table" then return nil end
 
     return result
 end
@@ -432,28 +457,34 @@ local importFrame
 
 local function showImport()
     if not importFrame then
-        importFrame = createTextFrame("RPGBBImportFrame", "Import", function(frame)
-            local text = frame.EditBox:GetText()
-            local data = deserialize(text)
-            if not data then
-                RPGBB:Print("Import failed: invalid format. Paste an exported profile table.")
+        importFrame = createTextFrame(
+            "RPGBBImportFrame",
+            "Import",
+            function(frame)
+                local text = frame.EditBox:GetText()
+                local data = deserialize(text)
+                if not data then
+                    RPGBB:Print(
+                        "Import failed: invalid format. Paste an exported profile table."
+                    )
 
-                return
+                    return
+                end
+
+                local activeKey = RPGBB.GetActiveProfileKey()
+                local dest = RPGBossBarProfiles.profiles[activeKey]
+                wipe(dest)
+                for k, v in pairs(data) do
+                    dest[k] = v
+                end
+                RPGBossBarProfiles.profileMeta[activeKey] = nil
+
+                RPGBB:Print("Imported settings into profile: " .. activeKey)
+                RPGBB:InitOrUpdateFrame()
+                LEM:RefreshFrameSettings(RPGBB.frame)
+                frame:Hide()
             end
-
-            local activeKey = RPGBB.GetActiveProfileKey()
-            local dest = RPGBossBarProfiles.profiles[activeKey]
-            wipe(dest)
-            for k, v in pairs(data) do
-                dest[k] = v
-            end
-            RPGBossBarProfiles.profileMeta[activeKey] = nil
-
-            RPGBB:Print("Imported settings into profile: " .. activeKey)
-            RPGBB:InitOrUpdateFrame()
-            LEM:RefreshFrameSettings(RPGBB.frame)
-            frame:Hide()
-        end)
+        )
     end
 
     local activeKey = RPGBB.GetActiveProfileKey()
@@ -475,7 +506,8 @@ function RPGBB.RefreshGeneralSettings()
 end
 
 function RPGBB.RegisterProfileSettings()
-    local category, layout = Settings.RegisterVerticalLayoutCategory("RPG Boss Bar")
+    local category, layout =
+        Settings.RegisterVerticalLayoutCategory("RPG Boss Bar")
     local ownsSettingsPreview = false
 
     local function StopSettingsPreview()
@@ -484,16 +516,12 @@ function RPGBB.RegisterProfileSettings()
 
         if ownsSettingsPreview then
             ownsSettingsPreview = false
-            if RPGBB:IsTesting() then
-                RPGBB:ToggleTest()
-            end
+            if RPGBB:IsTesting() then RPGBB:ToggleTest() end
         end
     end
 
     local function OnSettingsCategoryChanged(_, selectedCategory)
-        if selectedCategory ~= category then
-            StopSettingsPreview()
-        end
+        if selectedCategory ~= category then StopSettingsPreview() end
     end
 
     ---- General
@@ -501,21 +529,38 @@ function RPGBB.RegisterProfileSettings()
 
     local function RegisterSharedSetting(variable, variableType, sharedSetting)
         return Settings.RegisterProxySetting(
-            category, variable, variableType, sharedSetting.name,
-            sharedSetting.default, sharedSetting.get,
+            category,
+            variable,
+            variableType,
+            sharedSetting.name,
+            sharedSetting.default,
+            sharedSetting.get,
             function(value)
                 if sharedSetting.disabled and sharedSetting.disabled() then
                     return
                 end
 
-                local startingPreview = sharedSetting == RPGBB.sharedSettings.testFrames
+                local startingPreview = sharedSetting
+                        == RPGBB.sharedSettings.testFrames
                     and not RPGBB:IsTesting()
                 sharedSetting.set(LEM:GetActiveLayoutName(), value, false)
 
-                if startingPreview and RPGBB:IsTesting() and not ownsSettingsPreview then
+                if
+                    startingPreview
+                    and RPGBB:IsTesting()
+                    and not ownsSettingsPreview
+                then
                     ownsSettingsPreview = true
-                    EventRegistry:RegisterCallback("SettingsPanel.OnHide", StopSettingsPreview, category)
-                    EventRegistry:RegisterCallback("Settings.CategoryChanged", OnSettingsCategoryChanged, category)
+                    EventRegistry:RegisterCallback(
+                        "SettingsPanel.OnHide",
+                        StopSettingsPreview,
+                        category
+                    )
+                    EventRegistry:RegisterCallback(
+                        "Settings.CategoryChanged",
+                        OnSettingsCategoryChanged,
+                        category
+                    )
                 end
 
                 LEM:RefreshFrameSettings(RPGBB.frame)
@@ -524,28 +569,41 @@ function RPGBB.RegisterProfileSettings()
     end
 
     local testFramesSetting = RegisterSharedSetting(
-        "RPGBB_TEST_FRAMES", Settings.VarType.Number, RPGBB.sharedSettings.testFrames
+        "RPGBB_TEST_FRAMES",
+        Settings.VarType.Number,
+        RPGBB.sharedSettings.testFrames
     )
     local trackTargetSetting = RegisterSharedSetting(
-        "RPGBB_TRACK_TARGET", Settings.VarType.Boolean, RPGBB.sharedSettings.trackTarget
+        "RPGBB_TRACK_TARGET",
+        Settings.VarType.Boolean,
+        RPGBB.sharedSettings.trackTarget
     )
     local maxFramesSetting = RegisterSharedSetting(
-        "RPGBB_MAX_FRAMES", Settings.VarType.Number, RPGBB.sharedSettings.maxFrames
+        "RPGBB_MAX_FRAMES",
+        Settings.VarType.Number,
+        RPGBB.sharedSettings.maxFrames
     )
 
     local frameCountOptions = Settings.CreateSliderOptions(1, 5, 1)
-    frameCountOptions:SetLabelFormatter(MinimalSliderWithSteppersMixin.Label.Right)
+    frameCountOptions:SetLabelFormatter(
+        MinimalSliderWithSteppersMixin.Label.Right
+    )
 
     local testFramesInitializer = Settings.CreateSlider(
-        category, testFramesSetting, frameCountOptions,
+        category,
+        testFramesSetting,
+        frameCountOptions,
         "Number of preview frames, limited by Maximum Frames."
     )
     Settings.CreateCheckbox(
-        category, trackTargetSetting,
+        category,
+        trackTargetSetting,
         "Show one enemy hard or soft target instead of bosses."
     )
     local maxFramesInitializer = Settings.CreateSlider(
-        category, maxFramesSetting, frameCountOptions,
+        category,
+        maxFramesSetting,
+        frameCountOptions,
         "Maximum number of living, present boss frames to display."
     )
 
@@ -560,8 +618,10 @@ function RPGBB.RegisterProfileSettings()
     end
 
     local hideBlizzardBossFramesSetting = Settings.RegisterProxySetting(
-        category, "RPGBB_HIDE_BLIZZARD_BOSS_FRAMES",
-        Settings.VarType.Boolean, "Hide Default Boss Frames",
+        category,
+        "RPGBB_HIDE_BLIZZARD_BOSS_FRAMES",
+        Settings.VarType.Boolean,
+        "Hide Default Boss Frames",
         RPGBB.db_defaults.frame.hide_blizzard_boss_frames,
         function()
             return RPGBB.db:Get("frame", "hide_blizzard_boss_frames") == true
@@ -572,12 +632,15 @@ function RPGBB.RegisterProfileSettings()
         end
     )
     Settings.CreateCheckbox(
-        category, hideBlizzardBossFramesSetting,
+        category,
+        hideBlizzardBossFramesSetting,
         "Hide Blizzard's boss frames for the active profile. Changes made in combat apply after combat ends."
     )
 
     ---- Active Profile
-    layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Active Profile"))
+    layout:AddInitializer(
+        CreateSettingsListSectionHeaderInitializer("Active Profile")
+    )
 
     local function GetProfileOptions()
         local container = Settings.CreateControlTextContainer()
@@ -600,16 +663,26 @@ function RPGBB.RegisterProfileSettings()
     end
 
     RPGBB.activeProfileSetting = Settings.RegisterProxySetting(
-        category, "RPGBB_ACTIVE_PROFILE",
-        Settings.VarType.String, "Active Profile",
-        "Default", GetActiveProfile, SetActiveProfile
+        category,
+        "RPGBB_ACTIVE_PROFILE",
+        Settings.VarType.String,
+        "Active Profile",
+        "Default",
+        GetActiveProfile,
+        SetActiveProfile
     )
     local activeProfileSetting = RPGBB.activeProfileSetting
-    Settings.CreateDropdown(category, activeProfileSetting, GetProfileOptions,
-        "Select which profile to use for this character.")
+    Settings.CreateDropdown(
+        category,
+        activeProfileSetting,
+        GetProfileOptions,
+        "Select which profile to use for this character."
+    )
 
     ---- Profile Skin
-    layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Profile Skin"))
+    layout:AddInitializer(
+        CreateSettingsListSectionHeaderInitializer("Profile Skin")
+    )
 
     local function GetDefaultSkinOptions()
         local container = Settings.CreateControlTextContainer()
@@ -630,15 +703,24 @@ function RPGBB.RegisterProfileSettings()
     end
 
     local defaultSkinSetting = Settings.RegisterProxySetting(
-        category, "RPGBB_DEFAULT_SKIN",
-        Settings.VarType.String, "Skin",
-        RPGBB:GetDefaultProfileSkinID() or "", GetDefaultSkin, SetDefaultSkin
+        category,
+        "RPGBB_DEFAULT_SKIN",
+        Settings.VarType.String,
+        "Skin",
+        RPGBB:GetDefaultProfileSkinID() or "",
+        GetDefaultSkin,
+        SetDefaultSkin
     )
-    Settings.CreateDropdown(category, defaultSkinSetting, GetDefaultSkinOptions,
-        "Select a profile skin to apply or use as a new profile.")
+    Settings.CreateDropdown(
+        category,
+        defaultSkinSetting,
+        GetDefaultSkinOptions,
+        "Select a profile skin to apply or use as a new profile."
+    )
 
     local applySkinInitializer = CreateSettingsButtonInitializer(
-        "Apply To Current Profile", "Apply",
+        "Apply To Current Profile",
+        "Apply",
         function()
             local skinID = GetSelectedDefaultSkinID()
             local skin = RPGBB:GetDefaultSkin(skinID)
@@ -660,7 +742,8 @@ function RPGBB.RegisterProfileSettings()
     layout:AddInitializer(applySkinInitializer)
 
     local createSkinProfileInitializer = CreateSettingsButtonInitializer(
-        "Create Profile From Skin", "Create",
+        "Create Profile From Skin",
+        "Create",
         function()
             CreateProfileFromSelectedSkin()
         end,
@@ -670,10 +753,13 @@ function RPGBB.RegisterProfileSettings()
     layout:AddInitializer(createSkinProfileInitializer)
 
     ---- Profile Management
-    layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Profile Management"))
+    layout:AddInitializer(
+        CreateSettingsListSectionHeaderInitializer("Profile Management")
+    )
 
     local createInitializer = CreateSettingsButtonInitializer(
-        "New Profile", "Create",
+        "New Profile",
+        "Create",
         function()
             StaticPopup_Show("RPGBB_CREATE_PROFILE")
         end,
@@ -683,22 +769,31 @@ function RPGBB.RegisterProfileSettings()
     layout:AddInitializer(createInitializer)
 
     local copyInitializer = CreateSettingsButtonInitializer(
-        "Copy From Profile", "Copy",
+        "Copy From Profile",
+        "Copy",
         function()
             local profiles = RPGBB.GetProfileList()
             local active = RPGBB.GetActiveProfileKey()
 
             -- Build a menu of profiles to copy from (exclude active)
-            local menuFrame = MenuUtil.CreateContextMenu(UIParent, function(owner, rootDescription)
-                rootDescription:CreateTitle("Copy settings from:")
-                for _, name in ipairs(profiles) do
-                    if name ~= active then
-                        rootDescription:CreateButton(name, function()
-                            StaticPopup_Show("RPGBB_COPY_PROFILE", name, nil, name)
-                        end)
+            MenuUtil.CreateContextMenu(
+                UIParent,
+                function(_owner, rootDescription)
+                    rootDescription:CreateTitle("Copy settings from:")
+                    for _, name in ipairs(profiles) do
+                        if name ~= active then
+                            rootDescription:CreateButton(name, function()
+                                StaticPopup_Show(
+                                    "RPGBB_COPY_PROFILE",
+                                    name,
+                                    nil,
+                                    name
+                                )
+                            end)
+                        end
                     end
                 end
-            end)
+            )
         end,
         "Copy all settings from another profile into the active profile.",
         false
@@ -706,18 +801,27 @@ function RPGBB.RegisterProfileSettings()
     layout:AddInitializer(copyInitializer)
 
     local renameInitializer = CreateSettingsButtonInitializer(
-        "Rename Profile", "Rename",
+        "Rename Profile",
+        "Rename",
         function()
             local profiles = RPGBB.GetProfileList()
 
-            local menuFrame = MenuUtil.CreateContextMenu(UIParent, function(owner, rootDescription)
-                rootDescription:CreateTitle("Rename profile:")
-                for _, name in ipairs(profiles) do
-                    rootDescription:CreateButton(name, function()
-                        StaticPopup_Show("RPGBB_RENAME_PROFILE", name, nil, name)
-                    end)
+            MenuUtil.CreateContextMenu(
+                UIParent,
+                function(_owner, rootDescription)
+                    rootDescription:CreateTitle("Rename profile:")
+                    for _, name in ipairs(profiles) do
+                        rootDescription:CreateButton(name, function()
+                            StaticPopup_Show(
+                                "RPGBB_RENAME_PROFILE",
+                                name,
+                                nil,
+                                name
+                            )
+                        end)
+                    end
                 end
-            end)
+            )
         end,
         "Rename a profile.",
         false
@@ -725,21 +829,30 @@ function RPGBB.RegisterProfileSettings()
     layout:AddInitializer(renameInitializer)
 
     local deleteInitializer = CreateSettingsButtonInitializer(
-        "Delete Profile", "Delete",
+        "Delete Profile",
+        "Delete",
         function()
             local profiles = RPGBB.GetProfileList()
             local active = RPGBB.GetActiveProfileKey()
 
-            local menuFrame = MenuUtil.CreateContextMenu(UIParent, function(owner, rootDescription)
-                rootDescription:CreateTitle("Delete profile:")
-                for _, name in ipairs(profiles) do
-                    if name ~= active then
-                        rootDescription:CreateButton(name, function()
-                            StaticPopup_Show("RPGBB_DELETE_PROFILE", name, nil, name)
-                        end)
+            MenuUtil.CreateContextMenu(
+                UIParent,
+                function(_owner, rootDescription)
+                    rootDescription:CreateTitle("Delete profile:")
+                    for _, name in ipairs(profiles) do
+                        if name ~= active then
+                            rootDescription:CreateButton(name, function()
+                                StaticPopup_Show(
+                                    "RPGBB_DELETE_PROFILE",
+                                    name,
+                                    nil,
+                                    name
+                                )
+                            end)
+                        end
                     end
                 end
-            end)
+            )
         end,
         "Delete a profile. Cannot delete the active profile.",
         false
@@ -747,10 +860,13 @@ function RPGBB.RegisterProfileSettings()
     layout:AddInitializer(deleteInitializer)
 
     ---- Import / Export
-    layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Import / Export"))
+    layout:AddInitializer(
+        CreateSettingsListSectionHeaderInitializer("Import / Export")
+    )
 
     local exportInitializer = CreateSettingsButtonInitializer(
-        "Export Active Profile", "Export",
+        "Export Active Profile",
+        "Export",
         function()
             local active = RPGBB.GetActiveProfileKey()
             showExport(active, RPGBossBarProfiles.profiles[active])
@@ -761,7 +877,8 @@ function RPGBB.RegisterProfileSettings()
     layout:AddInitializer(exportInitializer)
 
     local importInitializer = CreateSettingsButtonInitializer(
-        "Import Into Active Profile", "Import",
+        "Import Into Active Profile",
+        "Import",
         function()
             showImport()
         end,
