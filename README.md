@@ -43,13 +43,15 @@ The Edit Mode panel provides controls for:
 - Power bar texture, color, border, text, size, and visibility
 - Decorative accent selection, color, offsets, custom atlas, scaling, rotation, and mirroring
 
-**Track Target** and **Maximum Frames** appear directly below **Test Frames**, above the collapsible sections.
+**Track Target**, **Maximum Frames**, and **Boss Classifications** appear directly below **Test Frames**, above the collapsible sections.
 
-The same three controls are also available under **General** in **Settings > AddOns > RPG Boss Bar**, opened with `/rpgbb settings`. Changes stay synchronized with Edit Mode. Previews started here stop when you close the menu or leave the addon's category.
+The same controls are available under **General** in **Settings > AddOns > RPG Boss Bar**, opened with `/rpgbb settings`. Changes stay synchronized with Edit Mode. Previews started here stop when you close the menu or leave the addon's category.
 
 **Hide Default Boss Frames** is also available in General and defaults to off. It hides Blizzard's boss frames for the active profile without affecting RPG Boss Bar. Unchecking it restores Blizzard's normal boss-frame visibility. Changes made in combat apply after combat ends.
 
-**Maximum Frames** defaults to 5 and limits the number of visible boss bars. Living, present bosses fill the available positions in boss-unit order, skipping dead or missing bosses. With a limit of 2, if `boss2` dies while `boss1` and `boss3` are still alive, `boss3` takes the second position.
+**Boss Classifications** defaults to **Elite** and **World Boss** for each profile. You can also select **Rare Elite**, **Rare**, **Normal**, **Trivial**, or **Minor (Minus)**. The filter applies only to units the game assigns to boss slots, not to ordinary nearby enemies. Clearing all selections hides live boss bars without affecting test previews. Track Target disables the filter and preserves your selections.
+
+**Maximum Frames** defaults to 5. Living bosses of the selected classifications fill the available positions in boss-unit order, skipping dead, missing, or filtered bosses. With a limit of 2, if `boss2` dies while `boss1` and `boss3` are still eligible, `boss3` takes the second position.
 
 Enable **Track Target** to show one bar for your selected living, attackable enemy instead of tracking bosses. Your hard target takes priority; when no hard target is selected, the bar follows your soft enemy target. Dead hard and soft targets are hidden. Selecting a friendly, helpful, or dead hard target hides the bar, even if a living soft enemy target is available. Target changes update its name, health, and power immediately, and the bar remains visible outside combat while a living enemy is selected. Maximum Frames and Test Frames are disabled at 1 in this mode; turning it off restores your saved boss-frame limit.
 
@@ -58,6 +60,8 @@ In target mode, Edit Mode shows live enemy-target information. With neither a ha
 Outside Edit Mode or a boss encounter, use `/rpgbb test [1-5]` to request between one and five preview bars. Previews also respect Maximum Frames.
 
 Vertical layout stacks boss bars instead of splitting the frame horizontally. Skins are designed primarily for horizontal layouts, so vertical mode may require manual adjustment. Center Accent settings control the accents used on secondary vertical bars.
+
+The health bar and spark texture menus show the Blizzard atlases available on your current client. A missing health bar atlas falls back to the standard Blizzard bar texture. A missing spark falls back to Blizzard Spark, or is hidden if neither atlas exists. Your saved artwork choices are preserved.
 
 ## Profiles
 

@@ -1,5 +1,7 @@
 base: lua51
 globals:
+    bit:
+        any: true
     BossTargetFrameContainer:
         any: true
     BreakUpLargeNumbers:
@@ -81,6 +83,8 @@ globals:
     UnitHealthPercent:
         any: true
     UnitIsDeadOrGhost:
+        any: true
+    UnitIsVisible:
         any: true
     UnitName:
         any: true

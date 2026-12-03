@@ -2,8 +2,25 @@ local _, RPGBB = ...
 
 local LibSharedMedia = LibStub("LibSharedMedia-3.0")
 
+local atlas_available = {}
+local function AvailableAtlas(atlas)
+    if type(atlas) ~= "string" or atlas == "" then return end
+    if atlas_available[atlas] == nil then
+        local ok, info = pcall(C_Texture.GetAtlasInfo, atlas)
+        atlas_available[atlas] = ok and info ~= nil
+    end
+    if atlas_available[atlas] then return atlas end
+end
+
+local function ClientAtlases(choices)
+    for name, atlas in pairs(choices) do
+        if not AvailableAtlas(atlas) then choices[name] = nil end
+    end
+    return choices
+end
+
 -- Available bar textures (atlas names)
-RPGBB.atlas_textures = {
+RPGBB.atlas_textures = ClientAtlases({
     ["Blizzard Insanity"] = "Unit_Priest_Insanity_Fill",
     ["Blizzard Pain"] = "_DemonHunter-DemonicPainBar",
     ["Blizzard Ebon Might"] = "Unit_Evoker_EbonMight_Fill",
@@ -15,10 +32,10 @@ RPGBB.atlas_textures = {
     ["Blizzard Mana"] = "UI-HUD-UnitFrame-Player-PortraitOff-Bar-Mana",
     ["Blizzard Focus"] = "UI-HUD-UnitFrame-Player-PortraitOff-Bar-Focus",
     ["Blizzard Energy"] = "UI-HUD-UnitFrame-Player-PortraitOff-Bar-Energy",
-}
+})
 
 -- Available spark textures (atlas names)
-RPGBB.spark_textures = {
+RPGBB.spark_textures = ClientAtlases({
     ["Blizzard Spark"] = "Spark",
     ["Blizzard Garrison"] = "GarrMission_EncounterBar-Spark",
     ["Blizzard Insanity"] = "Insanity-Spark",
@@ -26,7 +43,29 @@ RPGBB.spark_textures = {
     ["Blizzard XPBar"] = "XPBarAnim-OrangeSpark",
     ["Bonus Objectives"] = "bonusobjectives-bar-spark",
     ["Blizzard Honor System"] = "honorsystem-bar-spark",
-}
+})
+
+local plain_statusbar = [[Interface\TargetingFrame\UI-StatusBar]]
+
+function RPGBB:GetHealthBarTexture()
+    if self.db:Get("health", "texture", "atlas") then
+        return plain_statusbar,
+            AvailableAtlas(self.db:Get("health", "texture", "atlas_texture"))
+    end
+    local texture = self.db:Get("health", "texture", "texture")
+    if
+        type(texture) == "number"
+        or (type(texture) == "string" and texture ~= "")
+    then
+        return texture
+    end
+    return plain_statusbar
+end
+
+function RPGBB:GetHealthSparkAtlas()
+    return AvailableAtlas(self.db:Get("health", "spark", "atlas"))
+        or self.spark_textures["Blizzard Spark"]
+end
 
 local fonts = {
     {

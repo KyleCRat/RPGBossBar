@@ -320,10 +320,49 @@ local frame_max_frames_setting = {
     disabled = frame_track_target_get,
 }
 
+controls.boss_classifications = {
+    name = "Boss Classifications",
+    desc = "Show living units in boss slots that match any selected classification.",
+    kind = LEM.SettingType.Dropdown,
+    multiple = true,
+    defaultText = "None",
+    default = defaults.frame.boss_classifications,
+    get = function()
+        return RPGBB:GetBossClassificationMask()
+    end,
+    set = function(_layoutName, mask, fromReset)
+        if fromReset then
+            RPGBB.db:ResetPath("frame", "boss_classifications")
+        else
+            RPGBB.db:Set("frame", "boss_classifications", mask)
+        end
+        RPGBB:UpdateFrames()
+        RPGBB.RefreshGeneralSettings()
+    end,
+    disabled = frame_track_target_get,
+    generator = function(_owner, menu, setting)
+        local function IsSelected(flag)
+            return bit.band(setting.get(), flag) ~= 0
+        end
+        local function Toggle(flag)
+            setting.set(nil, bit.bxor(setting.get(), flag), false)
+        end
+        for _, option in ipairs(RPGBB.bossClassifications) do
+            menu:CreateCheckbox(
+                option.name,
+                IsSelected,
+                Toggle,
+                RPGBB.bossClassificationBits[option.key]
+            )
+        end
+    end,
+}
+
 RPGBB.sharedSettings = {
     testFrames = controls.test_frame_count,
     trackTarget = frame_track_target_setting,
     maxFrames = frame_max_frames_setting,
+    bossClassifications = controls.boss_classifications,
 }
 
 --- Frame Width
@@ -739,13 +778,11 @@ controls.frame_center_x = {
 -------------------------------------------------------------------------------
 --- Health Bar Texture
 local function health_bar_texture_get(value)
+    local texture, atlas = RPGBB:GetHealthBarTexture()
     if RPGBB.atlas_textures[value] then
-        return RPGBB.db:Get("health", "texture", "atlas_texture")
-            == RPGBB.atlas_textures[value]
-    else
-        local texture = LibSharedMedia:Fetch("statusbar", value)
-        return RPGBB.db:Get("health", "texture", "texture") == texture
+        return atlas == RPGBB.atlas_textures[value]
     end
+    return not atlas and LibSharedMedia:Fetch("statusbar", value) == texture
 end
 
 local function health_bar_texture_set(value)
@@ -786,17 +823,18 @@ controls.health_bar_texture = {
     generator = function(_owner, rootDescription)
         rootDescription:SetScrollMode(400)
 
-        rootDescription:CreateTitle("Atlas Textures")
-        for name in pairs(RPGBB.atlas_textures) do
-            rootDescription:CreateCheckbox(
-                name,
-                health_bar_texture_get,
-                health_bar_texture_set,
-                name
-            )
+        if next(RPGBB.atlas_textures) then
+            rootDescription:CreateTitle("Atlas Textures")
+            for name in pairs(RPGBB.atlas_textures) do
+                rootDescription:CreateCheckbox(
+                    name,
+                    health_bar_texture_get,
+                    health_bar_texture_set,
+                    name
+                )
+            end
+            rootDescription:CreateSpacer()
         end
-
-        rootDescription:CreateSpacer()
 
         rootDescription:CreateTitle("Shared Media")
         for _, name in ipairs(LibSharedMedia:List("statusbar")) do
@@ -1171,7 +1209,7 @@ local health_percentage_font_outline_setting = CreateFontOutlineSetting(
 -------------------------------------------------------------------------------
 --- Health Bar Spark Texture
 local function health_bar_spark_texture_get(value)
-    return RPGBB.db:Get("health", "spark", "atlas") == value
+    return RPGBB:GetHealthSparkAtlas() == value
 end
 
 local function health_bar_spark_texture_set(value)
@@ -1190,6 +1228,8 @@ controls.health_bar_spark_texture = {
     name = "Texture",
     kind = LEM.SettingType.Dropdown,
     default = defaults.health.spark.atlas,
+    defaultText = not next(RPGBB.spark_textures) and "None available" or nil,
+    disabled = not next(RPGBB.spark_textures),
     set = health_bar_spark_texture_default,
     generator = function(_owner, rootDescription)
         rootDescription:SetScrollMode(400)
@@ -2723,6 +2763,7 @@ local function RegisterEditModeFrame()
         controls.test_frame_count,
         frame_track_target_setting,
         frame_max_frames_setting,
+        controls.boss_classifications,
         {
             name = "Profile Skin",
             kind = LEM.SettingType.Divider,

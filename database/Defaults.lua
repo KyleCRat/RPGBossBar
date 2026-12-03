@@ -29,10 +29,30 @@ local font_outlines = {
     MONOCHROMETHICKOUTLINE = true,
 }
 
+-- The settings menu and saved profiles use these positions as bit indices.
+-- Append new classifications without reordering existing ones.
+addon.bossClassifications = {
+    { key = "elite", name = "Elite" },
+    { key = "worldboss", name = "World Boss" },
+    { key = "rareelite", name = "Rare Elite" },
+    { key = "rare", name = "Rare" },
+    { key = "normal", name = "Normal" },
+    { key = "trivial", name = "Trivial" },
+    { key = "minus", name = "Minor (Minus)" },
+}
+addon.bossClassificationBits = {}
+for index, option in ipairs(addon.bossClassifications) do
+    addon.bossClassificationBits[option.key] = bit.lshift(1, index - 1)
+end
+
 addon.db_defaults = {
     frame = {
         track_target = false,
         max_frames = 5,
+        boss_classifications = bit.bor(
+            addon.bossClassificationBits.elite,
+            addon.bossClassificationBits.worldboss
+        ),
         hide_blizzard_boss_frames = false,
         width = 1100,
         height = 38,

@@ -25,6 +25,7 @@ local GRAPHICS_LEVEL = 15
 
 RPGBB.health_bars = {}
 RPGBB.current_boss_frames = {}
+local boss_units = { "boss1", "boss2", "boss3", "boss4", "boss5" }
 
 function RPGBB:IsTrackingTarget()
     return RPGBB.db:Get("frame", "track_target") == true
@@ -37,6 +38,11 @@ function RPGBB:GetMaxBossFrames()
         or RPGBB.db_defaults.frame.max_frames
 
     return math.max(1, math.min(5, math.floor(count)))
+end
+
+function RPGBB:GetBossClassificationMask()
+    return tonumber(RPGBB.db:Get("frame", "boss_classifications"))
+        or RPGBB.db_defaults.frame.boss_classifications
 end
 
 local function GetTargetUnit()
@@ -71,15 +77,20 @@ local function GetTrackedUnits()
     end
 
     local max_frames = RPGBB:GetMaxBossFrames()
-    local frame_count = testing and test_frame_count or 5
+    local classifications = RPGBB:GetBossClassificationMask()
+    if classifications == 0 and not testing then return boss_frames end
+    local frame_count = testing and test_frame_count or #boss_units
 
     for i = 1, frame_count do
-        local unit = "boss" .. i
+        local unit = boss_units[i]
         if testing then
             table.insert(boss_frames, unit)
-        elseif UnitExists(unit) and not UnitIsDeadOrGhost(unit) then
-            local classification = UnitClassification(unit)
-            if classification == "elite" or classification == "worldboss" then
+        elseif
+            (UnitExists(unit) or UnitIsVisible(unit))
+            and not UnitIsDeadOrGhost(unit)
+        then
+            local flag = RPGBB.bossClassificationBits[UnitClassification(unit)]
+            if flag and bit.band(classifications, flag) ~= 0 then
                 table.insert(boss_frames, unit)
             end
         end
@@ -581,10 +592,13 @@ local tracked_unit_events = {
     "UNIT_HEALTH",
     "UNIT_MAXHEALTH",
     "UNIT_FLAGS",
+    "UNIT_NAME_UPDATE",
     "UNIT_POWER_UPDATE",
     "UNIT_MAXPOWER",
     "UNIT_DISPLAYPOWER",
 }
+local boss_only_unit_events =
+    { "UNIT_CLASSIFICATION_CHANGED", "UNIT_TARGETABLE_CHANGED" }
 local registered_target_tracking
 
 local function UpdateTrackingEvents()
@@ -596,21 +610,21 @@ local function UpdateTrackingEvents()
         if track_target then
             RPGBB.frame:RegisterUnitEvent(event, "target", "softenemy")
         else
-            RPGBB.frame:RegisterUnitEvent(
-                event,
-                "boss1",
-                "boss2",
-                "boss3",
-                "boss4",
-                "boss5"
-            )
+            RPGBB.frame:RegisterUnitEvent(event, unpack(boss_units))
+        end
+    end
+
+    for _, event in ipairs(boss_only_unit_events) do
+        if track_target then
+            RPGBB.frame:UnregisterEvent(event)
+        else
+            RPGBB.frame:RegisterUnitEvent(event, unpack(boss_units))
         end
     end
 
     if track_target then
         RPGBB.frame:RegisterEvent("PLAYER_TARGET_CHANGED")
         RPGBB.frame:RegisterEvent("PLAYER_SOFT_ENEMY_CHANGED")
-        RPGBB.frame:RegisterUnitEvent("UNIT_NAME_UPDATE", "target", "softenemy")
         RPGBB.frame:RegisterUnitEvent(
             "UNIT_FACTION",
             "player",
@@ -621,7 +635,6 @@ local function UpdateTrackingEvents()
     else
         RPGBB.frame:UnregisterEvent("PLAYER_TARGET_CHANGED")
         RPGBB.frame:UnregisterEvent("PLAYER_SOFT_ENEMY_CHANGED")
-        RPGBB.frame:UnregisterEvent("UNIT_NAME_UPDATE")
         RPGBB.frame:UnregisterEvent("UNIT_FACTION")
         RPGBB.frame:RegisterEvent("INSTANCE_ENCOUNTER_ENGAGE_UNIT")
     end
@@ -862,7 +875,9 @@ end
 function RPGBB:BossFrameHasPower(boss_frame)
     if IsShowingTestData() then return true end
 
-    if not UnitExists(boss_frame) then return false end
+    if not (UnitExists(boss_frame) or UnitIsVisible(boss_frame)) then
+        return false
+    end
 
     local max_power = UnitPowerMax(boss_frame)
     if issecretvalue and issecretvalue(max_power) then return true end
@@ -1029,11 +1044,8 @@ function RPGBB:UpdateFrames()
     local vertical_y_offset = 0
 
     -- Get all db values before looping so we only get them once
-    local health_bar_texture_is_atlas =
-        RPGBB.db:Get("health", "texture", "atlas")
-    local health_bar_texture = RPGBB.db:Get("health", "texture", "texture")
-    local health_bar_atlas_texture =
-        RPGBB.db:Get("health", "texture", "atlas_texture")
+    local health_bar_texture, health_bar_atlas_texture =
+        RPGBB:GetHealthBarTexture()
     local health_bar_desaturated =
         RPGBB.db:Get("health", "texture", "desaturated")
     local hb_r, hb_g, hb_b, hb_a =
@@ -1042,7 +1054,7 @@ function RPGBB:UpdateFrames()
     local health_font_offset_y = RPGBB.db:Get("health", "font", "offset", "y")
     local health_text_enabled = RPGBB.db:Get("health", "font", "enabled")
 
-    local spark_atlas = RPGBB.db:Get("health", "spark", "atlas")
+    local spark_atlas = RPGBB:GetHealthSparkAtlas()
     local sp_r, sp_g, sp_b, sp_a = RPGBB.db:GetColor("health", "spark", "color")
     local spark_blend_mode = RPGBB.db:Get("health", "spark", "blend_mode")
     local spark_width = RPGBB.db:Get("health", "spark", "width")
@@ -1129,17 +1141,13 @@ function RPGBB:UpdateFrames()
             row_container:GetFrameLevel() + HEALTH_BAR_LEVEL
         )
         -- Update each time for setting changes
-        if health_bar_texture_is_atlas then
-            RPGBB.health_bars[boss_frame].frame:SetStatusBarTexture(
-                "Interface\\TargetingFrame\\UI-StatusBar"
-            )
+        RPGBB.health_bars[boss_frame].frame:SetStatusBarTexture(
+            health_bar_texture
+        )
+        if health_bar_atlas_texture then
             RPGBB.health_bars[boss_frame].frame
                 :GetStatusBarTexture()
                 :SetAtlas(health_bar_atlas_texture)
-        else
-            RPGBB.health_bars[boss_frame].frame:SetStatusBarTexture(
-                health_bar_texture
-            )
         end
         RPGBB.health_bars[boss_frame].frame
             :GetStatusBarTexture()
@@ -1180,7 +1188,7 @@ function RPGBB:UpdateFrames()
         RPGBB.health_bars[boss_frame].spark_frame:SetAllPoints(
             RPGBB.health_bars[boss_frame].frame
         )
-        RPGBB.health_bars[boss_frame].spark_frame:Show()
+        RPGBB.health_bars[boss_frame].spark_frame:SetShown(spark_atlas ~= nil)
 
         if not RPGBB.health_bars[boss_frame].spark then
             RPGBB.health_bars[boss_frame].spark =
@@ -1197,7 +1205,9 @@ function RPGBB:UpdateFrames()
             )
         end
         -- Update each time for setting changes
-        RPGBB.health_bars[boss_frame].spark:SetAtlas(spark_atlas)
+        if spark_atlas then
+            RPGBB.health_bars[boss_frame].spark:SetAtlas(spark_atlas)
+        end
         RPGBB.health_bars[boss_frame].spark:SetVertexColor(
             sp_r,
             sp_g,
@@ -1545,10 +1555,22 @@ local function EventHandler(_self, event, arg1)
     elseif
         event == "PLAYER_TARGET_CHANGED"
         or event == "PLAYER_ENTERING_WORLD"
-        or event == "UNIT_NAME_UPDATE"
         or event == "UNIT_FACTION"
     then
         RPGBB:UpdateFrames()
+    elseif event == "INSTANCE_ENCOUNTER_ENGAGE_UNIT" then
+        -- The encounter can replace a unit without changing its boss slot.
+        if not IsShowingTestData() then RPGBB:UpdateFrames() end
+    elseif event == "UNIT_NAME_UPDATE" then
+        if RPGBB:IsTrackingTarget() then
+            RPGBB:UpdateFrames()
+        elseif not IsShowingTestData() then
+            local row = RPGBB.health_bars[arg1]
+            if row and row.name_text then
+                local name = UnitName(arg1)
+                row.name_text:SetText(name)
+            end
+        end
     elseif event == "UNIT_HEALTH" or event == "UNIT_MAXHEALTH" then
         -- If we are currently tracking a boss frame
         if RPGBB:IsBossFramesToUpdate() then
@@ -1575,7 +1597,9 @@ local function EventHandler(_self, event, arg1)
             RPGBB.frame:Hide()
         end
     elseif
-        event == "INSTANCE_ENCOUNTER_ENGAGE_UNIT" or event == "UNIT_FLAGS"
+        event == "UNIT_FLAGS"
+        or event == "UNIT_CLASSIFICATION_CHANGED"
+        or event == "UNIT_TARGETABLE_CHANGED"
     then
         if RPGBB:IsBossFramesToUpdate() then
             RPGBB:UpdateHealth()

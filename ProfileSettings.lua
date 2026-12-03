@@ -502,6 +502,7 @@ function RPGBB.RefreshGeneralSettings()
     Settings.NotifyUpdate("RPGBB_TEST_FRAMES")
     Settings.NotifyUpdate("RPGBB_TRACK_TARGET")
     Settings.NotifyUpdate("RPGBB_MAX_FRAMES")
+    Settings.NotifyUpdate("RPGBB_BOSS_CLASSIFICATIONS")
     Settings.NotifyUpdate("RPGBB_HIDE_BLIZZARD_BOSS_FRAMES")
 end
 
@@ -583,6 +584,11 @@ function RPGBB.RegisterProfileSettings()
         Settings.VarType.Number,
         RPGBB.sharedSettings.maxFrames
     )
+    local classificationSetting = RegisterSharedSetting(
+        "RPGBB_BOSS_CLASSIFICATIONS",
+        Settings.VarType.Number,
+        RPGBB.sharedSettings.bossClassifications
+    )
 
     local frameCountOptions = Settings.CreateSliderOptions(1, 5, 1)
     frameCountOptions:SetLabelFormatter(
@@ -607,12 +613,32 @@ function RPGBB.RegisterProfileSettings()
         "Maximum number of living, present boss frames to display."
     )
 
-    local function CanChangeFrameCount()
+    local classificationInitializer = Settings.CreateDropdown(
+        category,
+        classificationSetting,
+        function()
+            local options = Settings.CreateControlTextContainer()
+            for index, option in ipairs(RPGBB.bossClassifications) do
+                options:AddCheckbox(index, option.name)
+            end
+            return options:GetData()
+        end,
+        RPGBB.sharedSettings.bossClassifications.desc
+    )
+    classificationInitializer.getSelectionTextFunc = function(selections)
+        if #selections == 0 then return "None" end
+    end
+
+    local function CanChangeBossTracking()
         return not RPGBB:IsTrackingTarget()
     end
 
-    for _, initializer in ipairs({ testFramesInitializer, maxFramesInitializer }) do
-        initializer:AddModifyPredicate(CanChangeFrameCount)
+    for _, initializer in ipairs({
+        testFramesInitializer,
+        maxFramesInitializer,
+        classificationInitializer,
+    }) do
+        initializer:AddModifyPredicate(CanChangeBossTracking)
         -- This native helper observes setting variables, including proxies.
         initializer:AddEvaluateStateCVar(trackTargetSetting:GetVariable())
     end
