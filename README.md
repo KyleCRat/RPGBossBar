@@ -22,9 +22,7 @@ RPG Boss Bar adds a large, RPG-inspired boss health display to the World of Warc
 
 ## Compatibility
 
-Release **12.1.5-15** supports World of Warcraft: Midnight (Retail 12.1.0 and 12.1.5) and World of Warcraft: Forever 1.60.1.
-
-The development version targets Retail 12.1.7 and Forever 1.60.1. It recognizes the Gamepad Edit Mode layout on clients that provide it.
+Release **12.1.7-16** targets World of Warcraft: Midnight (Retail 12.1.7) and World of Warcraft: Forever 1.60.1. It recognizes the Gamepad Edit Mode layout on clients that provide it.
 
 Release archives include all required libraries. For a Git checkout, run `git submodule update --init --recursive` from the RPGBossBar directory.
 
