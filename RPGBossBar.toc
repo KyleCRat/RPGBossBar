@@ -46,6 +46,7 @@ skins/alliance.lua
 database/Init.lua
 Commands.lua
 BlizzardBossFrames.lua
+NearbyEnemies.lua
 RPGBossBar.lua
 Settings.lua
 ProfileSettings.lua

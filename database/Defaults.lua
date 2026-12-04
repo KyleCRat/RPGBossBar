@@ -31,18 +31,58 @@ local font_outlines = {
 
 -- The settings menu and saved profiles use these positions as bit indices.
 -- Append new classifications without reordering existing ones.
-addon.bossClassifications = {
-    { key = "elite", name = "Elite" },
-    { key = "worldboss", name = "World Boss" },
-    { key = "rareelite", name = "Rare Elite" },
-    { key = "rare", name = "Rare" },
-    { key = "normal", name = "Normal" },
-    { key = "trivial", name = "Trivial" },
-    { key = "minus", name = "Minor (Minus)" },
+addon.nameplateClassifications = {
+    {
+        key = "elite",
+        name = "Elite",
+        tooltip = "Stronger than a normal enemy, but not necessarily a boss. Many regular dungeon enemies are elites.",
+    },
+    {
+        key = "worldboss",
+        name = "World Boss",
+        tooltip = "An enemy WoW lists as a World Boss. This checks the enemy's type, not whether you are outdoors.",
+    },
+    {
+        key = "rareelite",
+        name = "Rare Elite",
+        tooltip = "A rare enemy with elite strength. Select this to show rare elites without including ordinary elites.",
+    },
+    {
+        key = "rare",
+        name = "Rare",
+        tooltip = "A rare enemy without elite status. Rare elites have their own option.",
+    },
+    {
+        key = "normal",
+        name = "Normal",
+        tooltip = "A regular enemy with no rare or elite rank.",
+    },
+    {
+        key = "trivial",
+        name = "Trivial",
+        tooltip = "An enemy WoW rates as little threat. This checks its listed type rather than comparing its level to yours.",
+    },
+    {
+        key = "minus",
+        name = "Minor",
+        tooltip = "A weaker-than-normal enemy. WoW calls this the minus type and can show it with a simplified nameplate.",
+    },
+    {
+        key = "boss",
+        name = "Game-Identified Boss",
+        tooltip = "WoW marks this enemy as a boss, even if its listed type is Elite or Normal. This can show a dungeon boss without showing the other elites around it.",
+        nameplateOnly = true,
+    },
 }
-addon.bossClassificationBits = {}
-for index, option in ipairs(addon.bossClassifications) do
-    addon.bossClassificationBits[option.key] = bit.lshift(1, index - 1)
+addon.bossClassifications = {}
+local classificationBits = {}
+addon.classificationBits = classificationBits
+for index, option in ipairs(addon.nameplateClassifications) do
+    option.index = index
+    classificationBits[option.key] = bit.lshift(1, index - 1)
+    if not option.nameplateOnly then
+        table.insert(addon.bossClassifications, option)
+    end
 end
 
 addon.db_defaults = {
@@ -50,8 +90,17 @@ addon.db_defaults = {
         track_target = false,
         max_frames = 5,
         boss_classifications = bit.bor(
-            addon.bossClassificationBits.elite,
-            addon.bossClassificationBits.worldboss
+            classificationBits.elite,
+            classificationBits.worldboss,
+            classificationBits.rareelite,
+            classificationBits.rare
+        ),
+        track_nearby = true,
+        nameplate_classifications = bit.bor(
+            classificationBits.boss,
+            classificationBits.worldboss,
+            classificationBits.rareelite,
+            classificationBits.rare
         ),
         hide_blizzard_boss_frames = false,
         width = 1100,

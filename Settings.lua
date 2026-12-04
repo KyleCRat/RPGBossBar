@@ -244,6 +244,12 @@ end
 
 local frame_track_target_setting = {
     name = "Track Target",
+    desc = "Show one bar for the living enemy you select instead of\n"
+        .. "tracking encounter bosses or nearby enemies. Enemy type\n"
+        .. "filters and Maximum Frames do not apply.\n\n"
+        .. "With nothing selected, the bar follows your soft target\n"
+        .. "from Action Targeting. Selecting a friendly or dead target\n"
+        .. "hides the bar.",
     kind = LEM.SettingType.Checkbox,
     default = defaults.frame.track_target,
     get = frame_track_target_get,
@@ -320,49 +326,102 @@ local frame_max_frames_setting = {
     disabled = frame_track_target_get,
 }
 
-controls.boss_classifications = {
-    name = "Boss Classifications",
-    desc = "Show living units in boss slots that match any selected classification.",
-    kind = LEM.SettingType.Dropdown,
-    multiple = true,
-    defaultText = "None",
-    default = defaults.frame.boss_classifications,
+controls.track_nearby = {
+    name = "Show Nearby Enemies",
+    desc = "When no encounter boss slots are assigned, show matching enemies from nameplates or your directly selected target, even outside nameplate range.",
+    kind = LEM.SettingType.Checkbox,
+    default = defaults.frame.track_nearby,
     get = function()
-        return RPGBB:GetBossClassificationMask()
+        return RPGBB:IsNearbyTrackingEnabled()
     end,
-    set = function(_layoutName, mask, fromReset)
+    set = function(_layoutName, value, fromReset)
         if fromReset then
-            RPGBB.db:ResetPath("frame", "boss_classifications")
+            RPGBB.db:ResetPath("frame", "track_nearby")
         else
-            RPGBB.db:Set("frame", "boss_classifications", mask)
+            RPGBB.db:Set("frame", "track_nearby", value)
         end
-        RPGBB:UpdateFrames()
-        RPGBB.RefreshGeneralSettings()
+        RPGBB:RefreshTrackingSettings()
     end,
     disabled = frame_track_target_get,
-    generator = function(_owner, menu, setting)
-        local function IsSelected(flag)
-            return bit.band(setting.get(), flag) ~= 0
-        end
-        local function Toggle(flag)
-            setting.set(nil, bit.bxor(setting.get(), flag), false)
-        end
-        for _, option in ipairs(RPGBB.bossClassifications) do
-            menu:CreateCheckbox(
-                option.name,
-                IsSelected,
-                Toggle,
-                RPGBB.bossClassificationBits[option.key]
-            )
-        end
-    end,
 }
+
+local function ClassificationSetting(key, name, description, choices, disabled)
+    local function GetOptions()
+        local options = Settings.CreateControlTextContainer()
+        for _, choice in ipairs(choices) do
+            local option =
+                options:AddCheckbox(choice.index, choice.name, choice.tooltip)
+            option.displayCheckboxTooltip = true
+            option.flag = RPGBB.classificationBits[choice.key]
+        end
+        return options:GetData()
+    end
+
+    return {
+        name = name,
+        desc = description,
+        getOptions = GetOptions,
+        kind = LEM.SettingType.Dropdown,
+        multiple = true,
+        defaultText = "None",
+        default = defaults.frame[key],
+        get = function()
+            return RPGBB:GetClassificationMask(key)
+        end,
+        set = function(_layoutName, mask, fromReset)
+            if fromReset then
+                RPGBB.db:ResetPath("frame", key)
+            else
+                RPGBB.db:Set("frame", key, mask)
+            end
+            RPGBB:RefreshTrackingSettings()
+        end,
+        disabled = disabled,
+        generator = function(_owner, menu, setting)
+            local function IsSelected(option)
+                return bit.band(setting.get(), option.flag) ~= 0
+            end
+
+            local function Toggle(option)
+                setting.set(nil, bit.bxor(setting.get(), option.flag), false)
+            end
+
+            for _, option in ipairs(GetOptions()) do
+                Settings.CreateDropdownCheckbox(
+                    menu,
+                    option,
+                    IsSelected,
+                    Toggle
+                )
+            end
+        end,
+    }
+end
+
+controls.boss_classifications = ClassificationSetting(
+    "boss_classifications",
+    "Encounter Boss Types",
+    "Choose which enemies to show from WoW's encounter boss frames. Selecting Elite here does not include other dungeon enemies.",
+    RPGBB.bossClassifications,
+    frame_track_target_get
+)
+controls.nameplate_classifications = ClassificationSetting(
+    "nameplate_classifications",
+    "Nearby Enemy Types",
+    "When no encounter boss frames are assigned, show enemies that match any selected type. This also applies to your target outside nameplate range.",
+    RPGBB.nameplateClassifications,
+    function()
+        return RPGBB:IsTrackingTarget() or not RPGBB:IsNearbyTrackingEnabled()
+    end
+)
 
 RPGBB.sharedSettings = {
     testFrames = controls.test_frame_count,
     trackTarget = frame_track_target_setting,
     maxFrames = frame_max_frames_setting,
     bossClassifications = controls.boss_classifications,
+    trackNearby = controls.track_nearby,
+    nameplateClassifications = controls.nameplate_classifications,
 }
 
 --- Frame Width
@@ -2764,6 +2823,8 @@ local function RegisterEditModeFrame()
         frame_track_target_setting,
         frame_max_frames_setting,
         controls.boss_classifications,
+        controls.track_nearby,
+        controls.nameplate_classifications,
         {
             name = "Profile Skin",
             kind = LEM.SettingType.Divider,

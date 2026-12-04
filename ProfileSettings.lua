@@ -503,6 +503,8 @@ function RPGBB.RefreshGeneralSettings()
     Settings.NotifyUpdate("RPGBB_TRACK_TARGET")
     Settings.NotifyUpdate("RPGBB_MAX_FRAMES")
     Settings.NotifyUpdate("RPGBB_BOSS_CLASSIFICATIONS")
+    Settings.NotifyUpdate("RPGBB_TRACK_NEARBY")
+    Settings.NotifyUpdate("RPGBB_NAMEPLATE_CLASSIFICATIONS")
     Settings.NotifyUpdate("RPGBB_HIDE_BLIZZARD_BOSS_FRAMES")
 end
 
@@ -584,10 +586,10 @@ function RPGBB.RegisterProfileSettings()
         Settings.VarType.Number,
         RPGBB.sharedSettings.maxFrames
     )
-    local classificationSetting = RegisterSharedSetting(
-        "RPGBB_BOSS_CLASSIFICATIONS",
-        Settings.VarType.Number,
-        RPGBB.sharedSettings.bossClassifications
+    local nearbySetting = RegisterSharedSetting(
+        "RPGBB_TRACK_NEARBY",
+        Settings.VarType.Boolean,
+        RPGBB.sharedSettings.trackNearby
     )
 
     local frameCountOptions = Settings.CreateSliderOptions(1, 5, 1)
@@ -604,30 +606,47 @@ function RPGBB.RegisterProfileSettings()
     Settings.CreateCheckbox(
         category,
         trackTargetSetting,
-        "Show one enemy hard or soft target instead of bosses."
+        RPGBB.sharedSettings.trackTarget.desc
     )
     local maxFramesInitializer = Settings.CreateSlider(
         category,
         maxFramesSetting,
         frameCountOptions,
-        "Maximum number of living, present boss frames to display."
+        "Maximum number of encounter or nearby enemy frames to display."
     )
 
-    local classificationInitializer = Settings.CreateDropdown(
-        category,
-        classificationSetting,
-        function()
-            local options = Settings.CreateControlTextContainer()
-            for index, option in ipairs(RPGBB.bossClassifications) do
-                options:AddCheckbox(index, option.name)
-            end
-            return options:GetData()
-        end,
-        RPGBB.sharedSettings.bossClassifications.desc
-    )
-    classificationInitializer.getSelectionTextFunc = function(selections)
-        if #selections == 0 then return "None" end
+    local function CreateClassificationDropdown(variable, shared)
+        local setting =
+            RegisterSharedSetting(variable, Settings.VarType.Number, shared)
+        local initializer = Settings.CreateDropdown(
+            category,
+            setting,
+            shared.getOptions,
+            shared.desc
+        )
+        initializer.getSelectionTextFunc = function(selections)
+            if #selections == 0 then return "None" end
+        end
+        return initializer
     end
+
+    local classificationInitializer = CreateClassificationDropdown(
+        "RPGBB_BOSS_CLASSIFICATIONS",
+        RPGBB.sharedSettings.bossClassifications
+    )
+    local nearbyInitializer = Settings.CreateCheckbox(
+        category,
+        nearbySetting,
+        RPGBB.sharedSettings.trackNearby.desc
+    )
+    local nameplateInitializer = CreateClassificationDropdown(
+        "RPGBB_NAMEPLATE_CLASSIFICATIONS",
+        RPGBB.sharedSettings.nameplateClassifications
+    )
+    nameplateInitializer:AddModifyPredicate(
+        RPGBB.sharedSettings.trackNearby.get
+    )
+    nameplateInitializer:AddEvaluateStateCVar(nearbySetting:GetVariable())
 
     local function CanChangeBossTracking()
         return not RPGBB:IsTrackingTarget()
@@ -637,6 +656,8 @@ function RPGBB.RegisterProfileSettings()
         testFramesInitializer,
         maxFramesInitializer,
         classificationInitializer,
+        nearbyInitializer,
+        nameplateInitializer,
     }) do
         initializer:AddModifyPredicate(CanChangeBossTracking)
         -- This native helper observes setting variables, including proxies.

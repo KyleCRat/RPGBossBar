@@ -7,6 +7,7 @@ RPG Boss Bar adds a large, RPG-inspired boss health display to the World of Warc
 ## Features
 
 - Displays up to five active bosses in one segmented bar
+- Can show nearby rare, elite, and boss enemies when the game has not assigned encounter boss units
 - Can track a single enemy hard or soft target instead of boss units
 - Shows each boss's name, current health, and health percentage
 - Automatically appears when supported boss units are active and hides afterward
@@ -43,15 +44,21 @@ The Edit Mode panel provides controls for:
 - Power bar texture, color, border, text, size, and visibility
 - Decorative accent selection, color, offsets, custom atlas, scaling, rotation, and mirroring
 
-**Track Target**, **Maximum Frames**, and **Boss Classifications** appear directly below **Test Frames**, above the collapsible sections.
+**Track Target**, **Maximum Frames**, **Encounter Boss Types**, **Show Nearby Enemies**, and **Nearby Enemy Types** appear directly below **Test Frames**, above the collapsible sections. Hover over a type in either dropdown to see what it includes.
 
 The same controls are available under **General** in **Settings > AddOns > RPG Boss Bar**, opened with `/rpgbb settings`. Changes stay synchronized with Edit Mode. Previews started here stop when you close the menu or leave the addon's category.
 
 **Hide Default Boss Frames** is also available in General and defaults to off. It hides Blizzard's boss frames for the active profile without affecting RPG Boss Bar. Unchecking it restores Blizzard's normal boss-frame visibility. Changes made in combat apply after combat ends.
 
-**Boss Classifications** defaults to **Elite** and **World Boss** for each profile. You can also select **Rare Elite**, **Rare**, **Normal**, **Trivial**, or **Minor (Minus)**. The filter applies only to units the game assigns to boss slots, not to ordinary nearby enemies. Clearing all selections hides live boss bars without affecting test previews. Track Target disables the filter and preserves your selections.
+**Encounter Boss Types** defaults to **Elite**, **World Boss**, **Rare Elite**, and **Rare**. This filters only enemies in WoW's encounter boss frames, so selecting **Elite** here does not show ordinary dungeon enemies. An assigned boss slot takes priority even if its boss is dead or filtered out; nearby enemies never fill an encounter slot.
 
-**Maximum Frames** defaults to 5. Living bosses of the selected classifications fill the available positions in boss-unit order, skipping dead, missing, or filtered bosses. With a limit of 2, if `boss2` dies while `boss1` and `boss3` are still eligible, `boss3` takes the second position.
+**Show Nearby Enemies** is on by default. When no encounter boss slots are assigned, it shows living, attackable NPCs from the nameplates WoW exposes, in or out of combat. Your directly selected target also appears if it matches **Nearby Enemy Types**, even outside nameplate range or with enemy nameplates turned off. A target already shown by its nameplate keeps its row; otherwise it takes a free slot or replaces the lowest-priority displayed enemy when the bar is full. Clearing the target leaves only eligible nameplates.
+
+**Nearby Enemy Types** defaults to **Game-Identified Boss**, **World Boss**, **Rare Elite**, and **Rare**. **Game-Identified Boss** matches enemies WoW marks as bosses even when their listed type is **Elite** or **Normal**. **World Boss** matches the listed type instead. If a dungeon boss has no encounter frame and WoW identifies it only as **Elite**, enabling **Elite** here will show it, but will also include ordinary dungeon elites.
+
+Nearby nameplates prioritize bosses, then rare elites, rares, and elites. Turn off **Show Nearby Enemies** to return to encounter-only tracking without changing your selections. Neither filter affects previews or Track Target.
+
+**Maximum Frames** defaults to 5 and applies to both sources. For encounters, living bosses of the selected types fill the available positions in boss-unit order, skipping dead, missing, or filtered bosses. With a limit of 2, if `boss2` dies while `boss1` and `boss3` are still eligible, `boss3` takes the second position.
 
 Enable **Track Target** to show one bar for your selected living, attackable enemy instead of tracking bosses. Your hard target takes priority; when no hard target is selected, the bar follows your soft enemy target. Dead hard and soft targets are hidden. Selecting a friendly, helpful, or dead hard target hides the bar, even if a living soft enemy target is available. Target changes update its name, health, and power immediately, and the bar remains visible outside combat while a living enemy is selected. Maximum Frames and Test Frames are disabled at 1 in this mode; turning it off restores your saved boss-frame limit.
 

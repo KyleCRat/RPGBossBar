@@ -6,6 +6,8 @@ globals:
         any: true
     BreakUpLargeNumbers:
         any: true
+    C_NamePlate:
+        any: true
     C_Texture:
         any: true
     C_Timer:
@@ -82,11 +84,17 @@ globals:
         any: true
     UnitHealthPercent:
         any: true
+    UnitIsBossMob:
+        any: true
     UnitIsDeadOrGhost:
+        any: true
+    UnitIsUnit:
         any: true
     UnitIsVisible:
         any: true
     UnitName:
+        any: true
+    UnitPlayerControlled:
         any: true
     UnitPowerMax:
         any: true
